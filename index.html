@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steady">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Steady</title>
+<style>
+:root{--bg:#f3f2ee;--card:#fff;--ink:#1c1b19;--mute:#6b675f;--line:#e2dfd8;--red:#c8321e;--blue:#1f5fbf;--green:#2f7d4a;--gold:#c98a00;--acc:var(--ink)}
+@media(prefers-color-scheme:dark){:root{--bg:#121110;--card:#1d1c1a;--ink:#f2efe9;--mute:#a7a198;--line:#34312d;--red:#ff6a4f;--blue:#6ea2ff;--green:#6cc58a;--gold:#f0b43a}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+body[data-page=eat]{--acc:var(--red)}body[data-page=weight]{--acc:var(--blue)}body[data-page=run]{--acc:var(--green)}
+header{padding:14px 16px 6px;max-width:680px;margin:0 auto}
+header h1{margin:0;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+header p{margin:2px 0 0;color:var(--mute);font-size:15px}
+main{max-width:680px;margin:0 auto;padding:0 12px}
+section[data-p]{display:none}body[data-page=today] [data-p=today],body[data-page=eat] [data-p=eat],body[data-page=weight] [data-p=weight],body[data-page=run] [data-p=run]{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h2{margin:0 0 8px;font-size:19px;letter-spacing:-.01em}
+.card h3{margin:14px 0 6px;font-size:16px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item b{display:block}.item small{color:var(--mute);font-size:14px;display:block}
+.tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;background:none;padding:0;cursor:pointer}
+.tick.on{background:var(--green);border-color:var(--green)}
+.tick.on::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+button,.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;padding:0 10px}
+input.w{width:6.5em;text-align:right}
+textarea{width:100%;min-height:90px;padding:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:64px;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.times label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.dateRow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.dateRow button{padding:0}
+.dateRow input{width:100%;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:6px}
+.cal .dh{font-size:12px;color:var(--mute);text-align:center}
+.cal button{min-height:40px;padding:0;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.cal button.sel{outline:2px solid var(--ink)}
+.cal button.fut{opacity:.35}
+.legend{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+.big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div span{display:block;font-size:13px;color:var(--mute)}
+.stats div b{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;height:220px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.list li:first-child{border-top:0}
+.x{min-height:36px;min-width:36px;padding:0;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details{border-top:1px solid var(--line)}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:16px}
+summary span{font-size:13px;color:var(--mute);white-space:nowrap}
+details ol{padding-left:20px;margin:6px 0}details ol li{margin-bottom:6px}
+.tip{border-left:4px solid var(--green);padding:6px 10px;margin:8px 0 12px;font-size:14px;background:var(--bg);border-radius:0 8px 8px 0}
+.warn{border-left-color:var(--red)}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.dots{display:inline-flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green)}.dots i.on{background:var(--green)}
+.plan td:first-child{white-space:nowrap;font-weight:600}
+.plan tr.cur td{background:color-mix(in srgb,var(--green) 12%,transparent)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);min-height:54px;padding:4px 0}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=page]{color:var(--ink)}
+nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button[data-go=weight][aria-current=page]{color:var(--blue)}nav.tabs button[data-go=run][aria-current=page]{color:var(--green)}
+#timer,#finish{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));color:#fff;background:#2f7d4a}
+#timer.on,#finish.on{display:flex}
+#timer.walk{background:#1f4f8f}#timer.warm,#timer.cool{background:#3a3733}#timer.paused{filter:saturate(.4)}
+#tPhase{font-size:clamp(44px,14vw,72px);font-weight:800;letter-spacing:-.02em;line-height:1}
+#tClock{font-size:clamp(72px,26vw,140px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;margin:10px 0}
+#tSub,#tNext{font-size:18px;opacity:.9}
+.tbar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden;margin:16px 0 6px}.tbar i{display:block;height:100%;background:#fff;width:0}
+.tbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tbtns button,#finish button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;min-height:56px}
+#finish{background:#1c1b19;justify-content:flex-start;gap:14px;overflow:auto}
+#finish h2{font-size:30px;margin:0}
+.pain{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pain button.on{background:#fff;color:#1c1b19}
+@media(max-width:380px){.stats b{font-size:19px}.seg button{min-width:54px}}
+</style>
+</head>
+<body data-page="today">
+<header><h1 id="ttl">Today</h1><p id="sub"></p></header>
+<main>
+
+<!-- TODAY -->
+<section data-p="today">
+<div class="card">
+<div class="dateRow"><button data-act="dprev" aria-label="Previous day">‹</button><input type="date" id="vd" aria-label="Day to view"><button data-act="dnext" aria-label="Next day">›</button></div>
+<div id="checklist"></div>
+</div>
+<div class="card"><h2>Last 4 weeks</h2><p class="small mute">Each day fills in as you check off its 4 things: weigh-in, exercise, food plan, sleep times. Tap a day to see or fix it.</p><div class="cal" id="cal"></div>
+<div class="legend"><span>0</span><i style="background:var(--bg)"></i><i style="background:color-mix(in srgb,var(--green) 25%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 50%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 75%,var(--card))"></i><i style="background:var(--green)"></i><span>4 of 4</span></div></div>
+<div class="card"><h2>Backup</h2><p class="small mute">Everything is saved on this phone only. Copy a backup now and then and paste it somewhere safe, like a note or a text to yourself.</p>
+<div class="row"><button data-act="copy">Copy backup</button><button data-act="showrestore">Restore…</button></div>
+<div id="restore" hidden><textarea id="restoreTxt" placeholder="Paste a backup here"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-act="restore">Restore from backup</button></div></div>
+<p class="small" id="bmsg" aria-live="polite"></p></div>
+</section>
+
+<!-- EAT -->
+<section data-p="eat">
+<div class="card" id="thisWeek"></div>
+<div class="card"><h2>Your meal pattern</h2>
+<ul class="list"><li><span><b>Boulder days</b></span><span>Lunch + dinner</span></li><li><span><b>Mr. Paul days</b></span><span>Breakfast + lunch + dinner</span></li><li><span><b>Other days</b></span><span>Lunch + dinner</span></li></ul>
+<p class="small mute">On 3-meal days, keep each meal a little smaller.</p></div>
+<div class="card"><h2>The rules</h2>
+<ul style="padding-left:18px;margin:0">
+<li><b>Follow the plan, no calorie counting.</b> The meals are already sized to fit.</li>
+<li><b>One snack a day is fine:</b> 100–200 calories with some protein (Greek yogurt, cheese stick, apple + peanut butter, jerky).</li>
+<li><b>Sunday dinner with Dad is protected.</b> Pick a protein entrée, then an appetizer or a dessert, not both.</li>
+<li><b>Half the plate vegetables</b> when you can.</li>
+<li><b>Measure the butter, oil and cream.</b> That's where the calories sneak in.</li>
+<li><b>The scale is your feedback.</b> If your 7-day average hasn't moved in 2–3 weeks, write down everything you eat for one week to find the extra, then go back to the plan.</li>
+<li><b>One new recipe a week</b> if you feel like it. If it's good, it joins the rotation.</li>
+</ul></div>
+<div class="card"><h2>Lunches: batch cook, 5 each</h2><p class="small mute">Cook both of this week's pots on one day. Fridge 4, freeze the rest, move a frozen one to the fridge the night before.</p><div id="lunches"></div></div>
+<div class="card"><h2>Dinners: cook fresh</h2><p class="small mute">5 dinners for about 6 nights (Sunday is dinner with Dad). Make one twice, or use a night for your weekly new recipe. Numbers are for the dish; the tip under each says what a side adds.</p><div id="dinners"></div></div>
+<div class="card"><h2>Breakfasts (Mr. Paul days)</h2><p class="small mute">Only on 3-meal days. Each is about 320–410 calories with 23g+ protein.</p><div id="breakfasts"></div></div>
+<div class="card"><h2>Sides for the braises</h2><table><thead><tr><th>Side</th><th>Amount</th><th class="n">Cal</th><th class="n">Cost</th></tr></thead><tbody id="sides"></tbody></table></div>
+<p class="small mute" style="padding:0 6px">Prices are estimates based on typical regular Kroger prices; store brands and sales run cheaper. Calories use USDA values for raw ingredients, with wine counted in full even though some cooks off.</p>
+</section>
+
+<!-- WEIGHT -->
+<section data-p="weight">
+<div class="card"><span class="small mute">7-day average</span><div class="big" id="wAvg">–</div>
+<div class="stats" style="margin-top:12px"><div><span>vs. last week</span><b id="wWeek">–</b></div><div><span>since start</span><b id="wStart">–</b></div><div><span>to goal</span><b id="wGoal">–</b></div></div>
+<div class="fig" id="wFig"><svg id="wSvg" role="img" aria-label="Weight chart"></svg></div>
+<div class="legend"><i style="background:var(--blue);border-radius:50%;width:10px;height:10px;opacity:.45"></i>daily weigh-in <i style="background:var(--blue);height:4px;width:18px;border:0"></i>7-day average <span id="goalKey"></span></div></div>
+<div class="card"><h2>Log a weigh-in</h2><div class="row"><input type="date" id="wDate"><input class="w" id="wVal" inputmode="decimal" placeholder="lbs" aria-label="Weight in pounds"><button class="pri" data-act="wsave">Save</button></div>
+<p class="small mute">Every morning, after the bathroom, before you eat or drink. Same scale.</p></div>
+<div class="card"><h2>How to read it</h2><ul style="padding-left:18px;margin:0" class="small">
+<li>Daily weight jumps 1–3 lbs from water and salt. That's normal, so ignore single days.</li>
+<li>Watch the <b>7-day average</b>. Aim for it to drop about <b>1–2 lbs a week</b>.</li>
+<li>Flat for 2–3 weeks? Track everything you eat for one week to find where the extra is coming from.</li></ul></div>
+<div class="card"><h2>Goal weight</h2><div class="row"><input class="w" id="goal" inputmode="decimal" placeholder="lbs" aria-label="Goal weight"><button data-act="goalsave">Save goal</button></div></div>
+<div class="card"><h2>History</h2><ul class="list" id="wList"></ul></div>
+</section>
+
+<!-- RUN -->
+<section data-p="run">
+<div class="card" id="nextRun"></div>
+<div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes, 3–4 times a week. This is what protects your shins and ankles. Body weight only.</p>
+<ul class="list"><li><span><b>Calf raises</b><br><span class="small mute">Up on your toes, lower slowly over 3 seconds</span></span><span>2 × 15</span></li>
+<li><span><b>Toe raises</b><br><span class="small mute">Back against a wall, lift your toes toward your shins</span></span><span>2 × 15</span></li>
+<li><span><b>Single-leg balance</b><br><span class="small mute">Later, try it with your eyes closed</span></span><span>3 × 30 s each</span></li></ul>
+<div class="row" style="margin-top:10px"><button class="tick" id="legTick" data-act="leg" aria-label="Lower-leg routine done today"></button><span>Done today</span></div></div>
+<div class="card"><h2>Rules that keep your shins safe</h2><ul style="padding-left:18px;margin:0" class="small">
+<li><b>Never run two days in a row.</b> 3 runs a week; walk on the other days.</li>
+<li><b>Slow enough to talk</b> in full sentences.</li>
+<li><b>Short, quick steps</b> with your feet landing under you, not out in front.</li>
+<li><b>Softer ground</b> (track, trail, treadmill) when you can.</li>
+<li><b>Pain 4+ out of 10</b> in your shins or ankles: repeat the run instead of moving on. The app does this for you.</li></ul>
+<div class="tip warn"><b>Stop and see a doctor</b> if the pain is in one small spot on the bone that hurts when you press it, or it hurts while resting or at night. That can be a stress fracture.</div></div>
+<div class="card"><h2>The 12-week plan</h2><p class="small mute">Each run starts with a 5-minute warm-up walk and ends with a 5-minute cool-down walk.</p><table class="plan"><thead><tr><th>Week</th><th>Workout</th><th>Done</th></tr></thead><tbody id="plan"></tbody></table>
+<div class="row" style="margin-top:10px"><button data-act="restartweek">Restart this week</button><button data-act="backweek">Go back a week</button></div></div>
+<div class="card"><h2>Shoes</h2><ul class="list">
+<li><span><b>ASICS GEL-Contend</b> at Academy<br><span class="small mute">Cushioned, good for beginners. About $55–70.</span></span></li>
+<li><span><b>Brooks Ghost 17</b> at Academy<br><span class="small mute">A step up in cushioning. About $120 on sale, $150 regular.</span></span></li></ul>
+<p class="small mute">Try them on in the store and jog a few steps. The research says the pair that feels most comfortable is the best pick. Replace them every 300–500 miles.</p></div>
+<div class="card"><h2>Run log</h2><ul class="list" id="runLog"></ul></div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Pages">
+<button data-go="today"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Today</button>
+<button data-go="eat"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Eat</button>
+<button data-go="weight"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M12 8l2-2M8 9a4 4 0 0 1 8 0"/></svg>Weight</button>
+<button data-go="run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4M7 12l3-4 4 1 2 4 3 1M10 8l1.5 7.5"/></svg>Run</button>
+</nav>
+
+<div id="timer" role="dialog" aria-label="Run timer">
+<div><div id="tPhase">Warm-up</div><div id="tClock">5:00</div><div id="tSub"></div></div>
+<div><div id="tNext"></div><div class="tbar"><i id="tBar"></i></div><div class="small" id="tTotal" style="opacity:.85;margin-bottom:14px"></div>
+<div class="tbtns"><button data-act="tpause" id="tPause">Pause</button><button data-act="tskip">Skip</button><button data-act="tend">End</button></div>
+<p class="small" style="opacity:.8;margin:12px 0 0">Keep this screen open. You'll hear a beep and a voice at each change.</p></div>
+</div>
+
+<div id="finish" role="dialog" aria-label="Finish run">
+<h2>Nice work.</h2>
+<p id="fSub"></p>
+<p><b>How did your shins and ankles feel?</b><br><span class="small" style="opacity:.8">0 = nothing, 3 = a little sore, 5 = it hurt, 10 = had to stop</span></p>
+<div class="pain" id="pain"></div>
+<p class="small" id="fMsg" style="opacity:.9"></p>
+<div class="row"><button data-act="fsave" style="background:#fff;color:#1c1b19;flex:1">Save run</button><button data-act="fcancel">Don't save</button></div>
+</div>
+
+<script>
+{
+const KEY='steady-v1';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const nice=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=x=>'$'+x.toFixed(2);
+const $=s=>document.querySelector(s);
+const mondayOf=s=>{const d=parse(s);const k=(d.getDay()+6)%7;return addDays(s,-k)};
+
+const def=()=>({weights:{},days:{},runs:[],pos:{w:1,r:1},set:{goal:'',rot:mondayOf(today()),bedGoal:'',wakeGoal:''}});
+let S=def();
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=d=>S.days[d]||(S.days[d]={});
+
+/* ---------- data ---------- */
+const LUNCH=[
+{id:'chasseur',name:'Chicken Chasseur',week:0,side:true,taste:'Mushrooms, white wine, thyme and tarragon. Rich and stew-like.',
+ings:[['Boneless skinless chicken thighs','2 lb',1225,172,6.58],['Olive oil','1 tbsp',119,0,.25],['Butter','1 tbsp',102,0,.16],['Flour, for dusting','¼ cup',57,2,.05],['White mushrooms, sliced','16 oz',100,7,3.49],['Yellow onion, diced','1 medium',44,1,.80],['Carrots, sliced','2 medium',50,1,.30],['Garlic, minced','3 cloves',9,0,.20],['Tomato paste','2 tbsp',26,1,.20],['Dry white wine','1 cup',195,0,2.67],['Chicken stock','1½ cups',22,2,.95],['Dried thyme, tarragon, bay leaf','1 tsp, 1 tsp, 1',5,0,.40],['Fresh parsley','handful',2,0,.20]],
+steps:['Pat the thighs dry, season, dust in flour and shake off the extra.','Heat the oil and butter in a Dutch oven over medium-high. Brown the chicken 3–4 min per side in two batches. Set it aside.','Turn to medium. Mushrooms 6–8 min until browned. Add the onion and carrots for 4 min, then the garlic and tomato paste for 1 min.','Add the wine and scrape up the brown bits. Simmer 2 min, then add the stock, thyme, tarragon and bay.','Return the chicken, cover, and simmer on low 30–35 min until tender.','Remove the bay leaf, stir in the parsley, cool, and portion into 5.'],
+tip:'Even better on day 2. Serve with rice, noodles or potatoes.'},
+{id:'cassoulet',name:'Chicken Cassoulet',week:0,side:false,taste:'Chicken, smoky sausage and white beans in tomato and thyme, under toasted crumbs.',
+ings:[['Boneless skinless chicken thighs, in chunks','1½ lb',919,129,4.94],['Turkey kielbasa, sliced','6 oz',270,21,1.85],['Cannellini or great northern beans, drained','2 cans',660,42,1.98],['Olive oil','1 tbsp',119,0,.25],['Yellow onion, diced','1 medium',44,1,.80],['Carrots, diced','2 medium',50,1,.30],['Celery, diced','2 stalks',11,0,.30],['Garlic, minced','4 cloves',12,0,.30],['Diced tomatoes','1 can (14.5 oz)',80,4,.99],['Dry white wine','½ cup',98,0,1.33],['Chicken stock','1½ cups',22,2,.95],['Dried thyme, bay leaf','1 tsp, 1',3,0,.20],['Panko breadcrumbs','½ cup',110,4,.40],['Butter, for the crumbs','1 tbsp',102,0,.16],['Fresh parsley','handful',2,0,.20]],
+steps:['Season and brown the chicken chunks in the oil, then set aside. Brown the kielbasa 3 min and set it aside.','Cook the onion, carrot and celery 6 min. Add the garlic for 1 min.','Add the wine, scrape the pot, and simmer 2 min. Add the tomatoes, stock, beans, thyme and bay, then the chicken and sausage.','Simmer uncovered 25 min until thick, mashing a few beans against the pot.','Melt the butter in a skillet and toast the panko with the parsley 3 min until golden.','Portion the stew. Keep the crumbs separate and sprinkle them on after reheating.'],
+tip:'Freeze the other half of the kielbasa for next time.'},
+{id:'marengo',name:'Chicken Marengo',week:1,side:true,taste:'Napoleon\'s dish: chicken braised in tomato, white wine, mushrooms and garlic.',
+ings:[['Boneless skinless chicken thighs','2 lb',1225,172,6.58],['Olive oil','1 tbsp',119,0,.25],['Flour, for dusting','¼ cup',57,2,.05],['White mushrooms, quartered','8 oz',50,3,1.99],['Yellow onion, diced','1 medium',44,1,.80],['Garlic, minced','4 cloves',12,0,.30],['Crushed or diced tomatoes','1 can (28 oz)',160,7,1.79],['Dry white wine','¾ cup',146,0,2.00],['Chicken stock','½ cup',8,1,.32],['Dried thyme, bay leaf','1 tsp, 1',3,0,.20],['Fresh parsley','handful',2,0,.20],['Lemon, juiced (optional)','½',6,0,.40]],
+steps:['Season and flour the chicken. Brown it in the oil 3–4 min per side and set it aside.','Mushrooms 5 min, onion 4 min, garlic 1 min.','Add the wine and reduce by half. Add the tomatoes, stock, thyme and bay.','Return the chicken. Simmer covered 30 min, then uncovered 10 min.','Stir in the parsley and the lemon if using. Cool and portion.'],
+tip:'Great over egg noodles. Freezes very well.'},
+{id:'lentils',name:'Lentils with Chicken Sausage',week:1,side:false,taste:'Earthy lentils with carrot and thyme, sharpened with Dijon, plus browned sausage.',
+ings:[['Brown or green lentils, dry','1¼ cups',845,58,.90],['Fully cooked chicken sausage, sliced','2 packs (8 links)',1280,104,7.98],['Olive oil','1 tbsp',119,0,.25],['Yellow onion, diced','1 medium',44,1,.80],['Carrots, diced','2 medium',50,1,.30],['Celery, diced','2 stalks',11,0,.30],['Garlic, minced','3 cloves',9,0,.20],['Dry white wine','½ cup',98,0,1.33],['Chicken stock','4 cups',60,6,2.49],['Dijon mustard','2 tbsp',30,2,.30],['Red wine vinegar','1 tbsp',3,0,.10],['Baby spinach','5 oz',33,4,1.25],['Dried thyme, bay leaf','1 tsp, 1',3,0,.20],['Fresh parsley','handful',2,0,.20]],
+steps:['Rinse the lentils. Brown the sausage in the oil 4 min and set it aside.','Cook the onion, carrot and celery 6 min, then the garlic 1 min.','Add the wine for 2 min, then the lentils, stock, thyme and bay. Simmer 25–30 min until tender but holding their shape.','Stir in the Dijon, vinegar and spinach until wilted. Return the sausage and season.','Finish with parsley and portion.'],
+tip:'Add a spoonful of water before reheating.'},
+{id:'normande',name:'Chicken à la Normande',week:2,side:true,taste:'Chicken braised with apples, onion, thyme and cider, finished with a little cream and Dijon.',
+ings:[['Boneless skinless chicken thighs','2 lb',1225,172,6.58],['Butter','1 tbsp',102,0,.16],['Olive oil','1 tbsp',119,0,.25],['Flour, for dusting','1 tbsp',28,1,.03],['Yellow onion, sliced','1 large',60,2,.90],['Apples, in wedges','3 medium',285,1,2.40],['Hard cider (or 1½ cups apple cider + 1 tbsp cider vinegar)','12 oz',200,0,2.50],['Chicken stock','1 cup',15,1,.62],['Dijon mustard','1 tbsp',15,1,.15],['Heavy cream','¼ cup',204,1,.41],['Dried thyme','1 tsp',2,0,.15],['Fresh parsley','handful',2,0,.20]],
+steps:['Season, dust lightly with flour, and brown the chicken in the butter and oil. Set it aside.','Onion 5 min. Add the apples and cook 4 min until golden at the edges.','Add the cider, scrape, and reduce 3 min. Add the stock and thyme.','Return the chicken, cover, and simmer 25 min.','Off the heat, stir in the cream and Dijon. Add the parsley and portion.'],
+tip:'Reheat gently so the cream sauce stays smooth.'},
+{id:'hachis',name:'Hachis Parmentier',week:2,side:false,taste:'French shepherd\'s pie: meat in a wine and herb sauce under a parmesan mash top.',
+ings:[['93% lean ground turkey (or beef, about +$4)','2 lb',1360,170,9.98],['Olive oil','1 tbsp',119,0,.25],['Yellow onion, diced','1 medium',44,1,.80],['Carrots, diced','2 medium',50,1,.30],['Celery, diced','2 stalks',11,0,.30],['Garlic, minced','3 cloves',9,0,.20],['Tomato paste','2 tbsp',26,1,.20],['Dry white wine','½ cup',98,0,1.33],['Chicken stock','1 cup',15,1,.62],['Worcestershire sauce','1 tbsp',13,0,.15],['Dried thyme, bay leaf','1 tsp, 1',3,0,.20],['Frozen peas','1 cup',117,8,.50],['Russet potatoes','2 lb',698,18,1.60],['2% milk','½ cup',61,4,.25],['Butter, for the mash','1 tbsp',102,0,.16],['Grated parmesan','⅓ cup',120,11,.80],['Nutmeg','pinch',0,0,.05]],
+steps:['Boil the cubed potatoes about 15 min until tender. Mash with the milk, butter, nutmeg and salt.','Meanwhile brown the turkey in the oil 8 min. Add the onion, carrot and celery for 5 min, then the garlic and tomato paste for 1 min.','Add the wine for 2 min, then the stock, Worcestershire and thyme. Simmer 10 min until saucy. Stir in the peas.','Spread the meat in a 9×13, top with the mash and parmesan. Bake at 400°F for 20 min, then broil 2 min.','Cool and cut into 5 squares.'],
+tip:'Eat this one first in its week. Mash gets watery after freezing.'}];
+LUNCH.forEach(r=>{r.n=5;r.u='lunches';r.u1='lunch'});
+const BREAKFAST=[
+{id:'burritos',name:'Freezer Breakfast Burritos',n:8,u:'burritos',u1:'burrito',taste:'Scrambled eggs, turkey sausage, peppers, onion and cheddar. Make 8, freeze, microwave in 2 minutes.',
+ings:[['Large eggs','10',720,63,2.91],['Liquid egg whites','1 cup',126,26,1.50],['Turkey breakfast sausage','12 oz',600,60,3.99],['Bell pepper, diced','1',30,1,1.00],['Yellow onion, diced','½',22,0,.40],['Shredded cheddar','1 cup',450,26,1.50],['Flour tortillas, 8 inch','8',1120,32,2.63],['Salsa, for serving','1 cup total',80,0,1.00],['Cooking spray','a few sprays',10,0,.05]],
+steps:['Brown the sausage in a large nonstick skillet, breaking it up, 6–8 min. Add the pepper and onion for 4 min. Move it to a bowl.','Whisk the eggs and egg whites with salt and pepper. Scramble over medium-low until just set. Slightly underdone is good because they cook again when reheated.','Let everything cool 10 min so the tortillas don\'t get soggy.','Warm the tortillas 20 sec in the microwave. Fill each with egg, sausage mix and 2 tbsp cheese. Fold in the sides and roll tight.','Wrap each one and freeze in a zip bag.','To eat: unwrap, wrap in a damp paper towel, microwave 1 min, flip, then 45–60 sec more. Salsa on top.'],
+tip:'Keeps 3 months in the freezer.'},
+{id:'yogurt',name:'Greek Yogurt Bowl',n:1,u:'bowl',u1:'bowl',taste:'Thick yogurt, berries, a little granola and honey. Two minutes, no cooking.',
+ings:[['Plain nonfat Greek yogurt','1 cup',130,23,1.25],['Mixed berries (frozen is fine)','¾ cup',50,1,.85],['Granola','¼ cup',120,3,.40],['Honey','1 tsp',21,0,.08]],
+steps:['Spoon the yogurt into a bowl or container.','Top with the berries (frozen ones thaw in the fridge overnight) and the honey.','Add the granola right before eating so it stays crunchy.'],
+tip:'Taking it to work? Pack the granola in a small separate bag.'},
+{id:'oats',name:'Protein Overnight Oats',n:3,u:'jars',u1:'jar',taste:'Oats, Greek yogurt, milk and chia that set overnight. Make 3 jars at once.',
+ings:[['Old-fashioned oats','1½ cups',450,15,.45],['2% milk','1½ cups',183,12,.75],['Plain nonfat Greek yogurt','1½ cups',195,35,1.88],['Chia seeds','3 tbsp',180,6,.75],['Banana, sliced (or 1½ cups berries)','1½',158,2,.40],['Honey or maple syrup','1 tbsp',63,0,.25],['Cinnamon','1 tsp',6,0,.05]],
+steps:['In each of 3 jars: ½ cup oats, ½ cup milk, ½ cup Greek yogurt, 1 tbsp chia, a pinch of cinnamon, 1 tsp honey. Stir well.','Top with banana or berries, put the lid on, and refrigerate overnight.','Eat cold, or microwave 1–2 min. Keeps 4 days.'],
+tip:'Add a scoop of protein powder for about +24g protein and +120 cal.'}];
+const DINNER=[
+{id:'piccata',name:'Chicken Piccata',n:2,u:'servings',u1:'serving',link:'https://chefjeanpierre.com/recipes/mains/chicken-piccata-recipe/',taste:'Lemon, capers and a light white wine butter sauce. Chef Jean-Pierre\'s recipe, made lighter.',
+ings:[['Boneless skinless chicken breast','12 oz',408,77,2.62],['Flour, for dusting','2 tbsp',30,1,.03],['Olive oil','1 tbsp',119,0,.25],['Butter','1 tbsp',102,0,.16],['Dry white wine','¼ cup',49,0,.67],['Chicken stock','½ cup',8,1,.32],['Lemon (juice + a few slices)','1',8,0,.60],['Capers','1 tbsp',2,0,.30],['Fresh parsley','a little',1,0,.10]],
+steps:['Slice the breasts in half sideways (or pound to ½ inch) so they cook fast and evenly. Season and dust lightly with flour.','Heat the oil in a skillet over medium-high. Cook the chicken 3–4 min per side until golden and 165°F. Move it to a plate.','Lower the heat. Add the wine and scrape up the brown bits, then the stock, lemon juice and capers. Simmer 2–3 min.','Off the heat, swirl in the butter until glossy. Return the chicken, spoon the sauce over, and top with parsley and lemon slices.'],
+tip:'Serve with green beans and ¾ cup egg noodles or potatoes (about +200 cal).'},
+{id:'poivre',name:'Chicken au Poivre',n:2,u:'servings',u1:'serving',link:'https://chefjeanpierre.com/recipes/chicken-au-poivre/',taste:'Cracked-pepper crust and a creamy pepper pan sauce, like a steakhouse. Chef Jean-Pierre\'s recipe, made lighter.',
+ings:[['Boneless skinless chicken breast','12 oz',408,77,2.62],['Black peppercorns, cracked','2 tsp',10,0,.20],['Olive oil','1 tbsp',119,0,.25],['Onion, minced fine','¼',11,0,.20],['Chicken stock','1 cup',15,1,.62],['Heavy cream','2 tbsp',102,1,.21],['Dijon mustard','1 tsp',5,0,.05],['Butter','1 tbsp',102,0,.16]],
+steps:['Pound the breasts to an even ¾ inch. Salt them and press the cracked pepper into both sides.','Sear in the oil over medium-high 5–6 min per side until 160°F. Rest on a plate.','Lower to medium. Cook the onion 1 min, add the stock and scrape the pan. Boil until reduced by half, about 4 min.','Stir in the cream and Dijon and simmer 1 min. Off the heat, swirl in the butter and pour it over the chicken.'],
+tip:'Great with sautéed spinach and potatoes (about +170 cal).'},
+{id:'pork',name:'Roast Pork Tenderloin',n:3,u:'servings',u1:'serving',link:'https://chefjeanpierre.com/recipes/pork-tenderloin-recipe/',taste:'Herb-crusted pork with a white wine and Dijon pan sauce and garlic spinach. Based on Chef Jean-Pierre\'s roast.',
+ings:[['Pork tenderloin','1¼ lb (1 whole)',680,119,4.99],['Olive oil','1 tbsp',119,0,.25],['Garlic + dried thyme or rosemary','2 cloves, 1 tsp',6,0,.25],['Dry white wine','½ cup',98,0,1.33],['Chicken stock','¾ cup',11,1,.47],['Dijon mustard','1 tbsp',15,1,.15],['Cornstarch','1 tsp',10,0,.02],['Butter','1 tbsp',102,0,.16],['Fresh spinach','10 oz bag',65,8,2.49],['Olive oil, for the spinach','1 tsp',40,0,.08]],
+steps:['Optional, for extra juiciness: brine the pork 30–60 min in 4 cups water with 2 tbsp salt and 1 tbsp brown sugar. Pat dry.','Heat the oven to 400°F. Season the pork with salt, pepper, garlic and herbs. Sear in the oil in an oven-safe skillet, 2 min per side.','Roast 12–18 min until 145°F in the thickest part. Rest 5 min.','In the same skillet (the handle is hot): add the wine, scrape, and reduce by half. Add the stock and Dijon, thicken with the cornstarch stirred into a little water, then swirl in the butter off the heat.','Sauté the spinach in the teaspoon of oil 2 min until wilted. Slice the pork and serve with the sauce.'],
+tip:'Makes 3, so the extra is a bonus lunch. Add ¾ cup rice or potatoes (+130–155 cal).'},
+{id:'cod',name:'Cod Piperade',n:2,u:'servings',u1:'serving',link:'https://chefjeanpierre.com/fish-recipes/how-to-cook-cod/',taste:'Seared cod on smoky Basque peppers, onions and tomato. Chef Jean-Pierre\'s recipe with a 20-minute shortcut.',
+ings:[['Frozen cod fillets','12 oz',279,61,5.24],['Olive oil','1 tbsp + 1 tsp',159,0,.33],['Bell peppers (1 red, 1 green), sliced','2',60,2,2.08],['Yellow onion, sliced','1 medium',44,1,.80],['Garlic, minced','2 cloves',6,0,.15],['Diced tomatoes','1 can (14.5 oz)',80,4,.99],['Dry white wine','¼ cup',49,0,.67],['Smoked paprika + red pepper flakes','1 tsp + pinch',6,0,.15]],
+steps:['Thaw the cod overnight in the fridge, or 30 min in a sealed bag in cold water. Pat very dry.','Cook the peppers and onion in the tablespoon of oil over medium 12–15 min until soft and sweet. Add the garlic, paprika and pepper flakes for 1 min.','Add the wine for 1 min, then the tomatoes. Simmer 8–10 min until thick.','Season the cod with salt, pepper and a little paprika. Sear in the teaspoon of oil in a nonstick pan 3–4 min per side until it flakes.','Spoon the piperade onto plates and set the cod on top.'],
+tip:'Tilapia or swai instead of cod saves about $1.50 a serving. Serve with ¾ cup rice (+155 cal).'},
+{id:'provence',name:'Sheet-Pan Chicken with Herbes de Provence',n:2,u:'servings',u1:'serving',taste:'Chicken thighs, potatoes, carrots and onion roasted on one pan with French herbs and lemon. The easiest night of the week, and a complete meal.',
+ings:[['Boneless skinless chicken thighs','1 lb',612,86,3.29],['Potatoes, in chunks','12 oz',262,7,1.00],['Carrots, in sticks','2 medium',50,1,.30],['Yellow onion, in wedges','1 medium',44,1,.80],['Olive oil','1½ tbsp',179,0,.38],['Herbes de Provence (or thyme + rosemary)','1½ tsp',5,0,.25],['Garlic, minced','3 cloves',9,0,.20],['Lemon','½',6,0,.30]],
+steps:['Heat the oven to 425°F. Cut the potatoes into 1-inch chunks, the carrots into sticks, and the onion into wedges.','Toss the vegetables with 1 tbsp of the oil, salt and half the herbs. Roast 15 min.','Toss the chicken with the rest of the oil, the garlic, the rest of the herbs, salt and pepper. Add it to the pan and roast 20–25 min more, until the chicken is 175°F and the potatoes are crisp.','Squeeze the lemon over everything.'],
+tip:'No side needed. This one is my recipe, not Chef Jean-Pierre\'s.'}];
+BREAKFAST.forEach(r=>r.side=false);DINNER.forEach(r=>r.side=false);
+[...LUNCH,...BREAKFAST,...DINNER].forEach(r=>{r.k=r.ings.reduce((t,i)=>t+i[2],0);r.p=r.ings.reduce((t,i)=>t+i[3],0);r.c=r.ings.reduce((t,i)=>t+i[4],0)});
+const recipeHTML=l=>`<details><summary><b>${l.name}</b><span>${Math.round(l.k/l.n)} cal · ${Math.round(l.p/l.n)}g · ${money(l.c/l.n)}</span></summary>
+  <p class="small" style="margin:0 0 8px">${l.taste}${l.week!==undefined?` <span class="pill">Week ${l.week+1}</span>`:''}</p>
+  <table><thead><tr><th>Ingredient (makes ${l.n} ${l.n>1?l.u:l.u1})</th><th>Amount</th><th class="n">Cal</th><th class="n">Cost</th></tr></thead><tbody>${l.ings.map(i=>`<tr><td>${i[0]}</td><td>${i[1]}</td><td class="n">${i[2]}</td><td class="n">${money(i[4])}</td></tr>`).join('')}
+  <tr><td><b>Per ${l.u1}</b></td><td class="small">${Math.round(l.p/l.n)}g protein</td><td class="n"><b>${Math.round(l.k/l.n)}</b></td><td class="n"><b>${money(l.c/l.n)}</b></td></tr></tbody></table>
+  <h3>Method</h3><ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip">${l.tip}</div>${l.link?`<p class="small" style="margin:0 0 12px"><a href="${l.link}" target="_blank" rel="noopener">Chef Jean-Pierre's original recipe</a></p>`:''}</details>`;
+const SIDES=[['Rice, cooked','¾ cup',155,.15],['Egg noodles, cooked','¾ cup',165,.25],['Potatoes','6 oz',130,.25],['Green beans, frozen','1 cup',35,.40]];
+const PLAN=[[60,120,8],[90,120,7],[120,120,6],[180,120,5],[240,90,5],[300,90,4],[420,90,3],[600,90,2],[720,60,2],[1200,0,1],[1500,0,1],[1800,0,1]];
+const dur=s=>s<60?s+' sec':(s%60?(s/60).toFixed(1).replace('.5','½').replace('.0',''):s/60)+' min';
+const desc=p=>p[2]===1?`Run ${dur(p[0])} without stopping, easy pace`:`${p[2]} × (run ${dur(p[0])}, walk ${dur(p[1])})`;
+const segsFor=p=>{const a=[{k:'warm',t:'Warm-up walk',s:300}];for(let i=0;i<p[2];i++){a.push({k:'run',t:'Run',s:p[0],n:i+1});if(i<p[2]-1&&p[1])a.push({k:'walk',t:'Walk',s:p[1]})}a.push({k:'cool',t:'Cool-down walk',s:300});return a};
+const totalMin=p=>Math.round(segsFor(p).reduce((t,x)=>t+x.s,0)/60);
+
+/* ---------- view state ---------- */
+let V=today();
+const PAGES={today:['Today',''],eat:['Eat','French lunches, fresh dinners, no counting'],weight:['Weight',''],run:['Run','Run/walk, built to protect your shins']};
+function go(p){if(!PAGES[p])p='today';document.body.dataset.page=p;document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.go===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#ttl').textContent=PAGES[p][0];render();window.scrollTo(0,0)}
+
+/* ---------- helpers ---------- */
+const avg7=d=>{const v=[];for(let i=0;i<7;i++){const x=S.weights[addDays(d,-i)];if(x)v.push(x)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+const runOn=d=>S.runs.find(r=>r.date===d);
+const rotWeek=d=>{const n=Math.floor(daysBetween(S.set.rot,d)/7);return((n%3)+3)%3};
+const score=d=>{const x=S.days[d]||{};return(S.weights[d]?1:0)+((x.walk||runOn(d))?1:0)+((x.food==='yes'||x.food==='mostly')?1:0)+((x.bed&&x.wake)?1:0)};
+const curPlan=()=>PLAN[Math.min(S.pos.w,12)-1];
+
+/* ---------- TODAY ---------- */
+function rToday(){
+  $('#vd').value=V;
+  const x=S.days[V]||{},w=S.weights[V],r=runOn(V),ry=runOn(addDays(V,-1)),isT=V===today();
+  $('#sub').textContent=isT?nice(V):nice(V)+' (past day)';
+  let runLine;
+  if(r)runLine=`<small>Ran Week ${r.w}, Run ${r.r}. Shin pain ${r.pain}/10.</small>`;
+  else if(ry)runLine=`<small>You ran yesterday, so today is a walk-only day.</small>`;
+  else if(S.pos.w>12)runLine=`<small>Plan finished. Keep running 30 min, 3 times a week.</small>`;
+  else runLine=`<small>Run option: Week ${S.pos.w}, Run ${S.pos.r}: ${desc(curPlan())}</small>`;
+  const foods=['yes','mostly','no'];
+  $('#checklist').innerHTML=`
+  <div class="item"><span class="tick ${w?'on':''}" aria-hidden="true"></span><div><b>Weigh in</b><small>${w?'7-day average '+avg7(V).toFixed(1)+' lbs':'Morning, after the bathroom, before food'}</small></div><span class="row"><input class="w" id="tw" inputmode="decimal" placeholder="lbs" value="${w??''}" aria-label="Weight"><button data-act="tws">${w?'Update':'Save'}</button></span></div>
+  <div class="item"><button class="tick ${x.walk?'on':''}" data-act="walk" aria-label="Walked today"></button><div><b>Walk</b><small>Your daily exercise. Any walk counts.</small></div><span></span></div>
+  <div class="item"><span class="tick ${r?'on':''}" aria-hidden="true"></span><div><b>Run</b>${runLine}</div>${!r&&!ry&&isT&&S.pos.w<=12?'<button data-go="run">Go</button>':'<span></span>'}</div>
+  <div class="item"><button class="tick ${x.legs?'on':''}" data-act="legs" aria-label="Lower-leg routine done"></button><div><b>Lower-leg routine</b><small>Calf raises, toe raises, balance. 3–4× a week.</small></div><span></span></div>
+  <div class="item"><span class="tick ${x.food?'on':''}" aria-hidden="true"></span><div><b>Ate to the plan</b><small>A snack here and there still counts as yes.</small></div><span class="seg">${foods.map(f=>`<button class="${x.food===f?'on':''}" data-act="food" data-v="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</span></div>
+  <div class="item"><span class="tick ${x.bed&&x.wake?'on':''}" aria-hidden="true"></span><div><b>Sleep</b><small>When you went to bed last night and woke up today.${S.set.bedGoal||S.set.wakeGoal?' Goal: '+(S.set.bedGoal?'bed '+fmtT(S.set.bedGoal):'')+(S.set.bedGoal&&S.set.wakeGoal?', ':'')+(S.set.wakeGoal?'up '+fmtT(S.set.wakeGoal):''):''}</small>
+  <div class="times"><label>Went to bed<input type="time" id="bed" value="${x.bed||''}"></label><label>Woke up<input type="time" id="wake" value="${x.wake||''}"></label></div>
+  <details style="border:0"><summary class="small mute" style="padding:8px 0">Set sleep goals</summary><div class="times"><label>Bedtime goal<input type="time" id="bedGoal" value="${S.set.bedGoal}"></label><label>Wake goal<input type="time" id="wakeGoal" value="${S.set.wakeGoal}"></label></div></details></div><span></span></div>`;
+  const t=today(),start=addDays(mondayOf(t),-21);
+  let h=['M','T','W','T','F','S','S'].map(d=>`<span class="dh">${d}</span>`).join('');
+  for(let i=0;i<28;i++){const d=addDays(start,i),fut=d>t,sc=fut?0:score(d);const bg=sc?`color-mix(in srgb,var(--green) ${sc*25}%,var(--card))`:'var(--bg)';
+    h+=`<button style="background:${bg};color:${sc>=3?'#fff':'var(--ink)'}" class="${d===V?'sel':''} ${fut?'fut':''}" data-act="pick" data-d="${d}" ${fut?'disabled':''} aria-label="${nice(d)}, ${sc} of 4">${parse(d).getDate()}</button>`}
+  $('#cal').innerHTML=h;
+}
+const fmtT=v=>{const [h,m]=v.split(':').map(Number);return `${(h%12)||12}:${pad(m)} ${h<12?'am':'pm'}`};
+
+/* ---------- EAT ---------- */
+function rEat(){
+  const wk=rotWeek(today()),two=LUNCH.filter(l=>l.week===wk);
+  $('#thisWeek').innerHTML=`<h2>This week's lunches <span class="pill">Rotation week ${wk+1} of 3</span></h2>
+  <ul class="list">${two.map(l=>`<li><span><b>${l.name}</b><br><span class="small mute">${Math.round(l.k/5)} cal${l.side?' + side':''} · ${Math.round(l.p/5)}g protein · ${money(l.c/5)}</span></span></li>`).join('')}</ul>
+  <p class="small mute">Groceries for both batches: about ${money(two.reduce((t,l)=>t+l.c,0))} for 10 lunches (plus pantry staples).</p>
+  <details style="border:0"><summary class="small mute" style="padding:6px 0">Change which week the rotation started</summary><div class="row"><label class="small mute">Week 1 started on <input type="date" id="rot" value="${S.set.rot}"></label></div></details>`;
+  $('#lunches').innerHTML=LUNCH.map(recipeHTML).join('');
+  $('#dinners').innerHTML=DINNER.map(recipeHTML).join('');
+  $('#breakfasts').innerHTML=BREAKFAST.map(recipeHTML).join('');
+  $('#sides').innerHTML=SIDES.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td class="n">${s[2]}</td><td class="n">${money(s[3])}</td></tr>`).join('');
+}
+
+/* ---------- WEIGHT ---------- */
+function rWeight(){
+  const t=today(),a=avg7(t),a7=avg7(addDays(t,-7)),keys=Object.keys(S.weights).sort();
+  const f=n=>(n>0?'+':'')+n.toFixed(1);
+  $('#wAvg').textContent=a?a.toFixed(1)+' lbs':'–';
+  $('#wWeek').textContent=a&&a7?f(a-a7):'–';
+  $('#wStart').textContent=a&&keys.length?f(a-S.weights[keys[0]]):'–';
+  $('#wGoal').textContent=a&&S.set.goal?(a-S.set.goal).toFixed(1)+' to go':'–';
+  $('#goal').value=S.set.goal||'';
+  if(!$('#wDate').value)$('#wDate').value=t;
+  $('#goalKey').textContent=S.set.goal?'· dashed line = goal':'';
+  $('#wList').innerHTML=keys.length?keys.slice(-30).reverse().map(k=>`<li><span>${nice(k)}</span><span><b>${S.weights[k].toFixed(1)}</b> <button class="x" data-act="wdel" data-d="${k}" aria-label="Delete ${nice(k)}">✕</button></span></li>`).join(''):'<li class="mute">No weigh-ins yet. Log your first one above.</li>';
+  drawW();
+}
+function drawW(){
+  const s=$('#wSvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const t=today(),from=addDays(t,-59),pts=[],av=[];
+  for(let i=0;i<60;i++){const d=addDays(from,i);if(S.weights[d])pts.push([i,S.weights[d]]);const a=avg7(d);if(a&&Object.keys(S.weights).some(k=>k<=d))av.push([i,a])}
+  if(!pts.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Your chart appears after your first weigh-in</text>`;return}
+  const vals=pts.map(p=>p[1]).concat(S.set.goal?[+S.set.goal]:[]);
+  let lo=Math.floor(Math.min(...vals)-2),hi=Math.ceil(Math.max(...vals)+2);
+  const L=40,R=10,T=10,B=24,x=i=>L+(W-L-R)*i/59,y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+  const step=Math.max(1,Math.ceil((hi-lo)/4));
+  let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  g+=`<text x="${L}" y="${H-6}" font-size="12" fill="var(--mute)">${parse(from).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">Today</text>`;
+  if(S.set.goal)g+=`<line x1="${L}" x2="${W-R}" y1="${y(S.set.goal)}" y2="${y(S.set.goal)}" stroke="var(--green)" stroke-dasharray="5 5" stroke-width="2"/>`;
+  g+=pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="var(--blue)" opacity=".45"/>`).join('');
+  if(av.length>1)g+=`<polyline points="${av.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
+  s.innerHTML=g;
+}
+const wRO=new ResizeObserver(()=>{if(document.body.dataset.page==='weight')drawW()});wRO.observe($('#wFig'));
+
+/* ---------- RUN ---------- */
+function rRun(){
+  const p=curPlan(),done=S.pos.w>12,ry=runOn(addDays(today(),-1)),rt=runOn(today());
+  $('#nextRun').innerHTML=done?`<h2>Plan finished</h2><p>You can run 30 minutes without stopping. Keep it at 3 runs a week, never two days in a row.</p><button data-act="restartplan">Start the plan over</button>`:
+  `<span class="pill">Week ${S.pos.w} of 12 · Run ${S.pos.r} of 3</span><h2 style="margin-top:8px;font-size:24px">${desc(p)}</h2>
+  <p class="small mute" style="margin-top:-4px">About ${totalMin(p)} minutes with the 5-minute warm-up and cool-down walks.</p>
+  ${rt?'<div class="tip">You already ran today. Walk tomorrow; your next run is the day after.</div>':ry?'<div class="tip warn">You ran yesterday. Walk today and run tomorrow so your shins can recover.</div>':''}
+  <div class="row"><button class="pri" data-act="start" style="flex:1">Start run</button><button data-act="manual">Log without timer</button></div>`;
+  $('#plan').innerHTML=PLAN.map((q,i)=>{const w=i+1,c=[1,2,3].map(r=>S.runs.some(x=>x.w===w&&x.r===r&&x.pain<4));return `<tr class="${w===S.pos.w?'cur':''}"><td>Wk ${w}</td><td>${desc(q)}</td><td><span class="dots">${c.map(o=>`<i class="${o?'on':''}"></i>`).join('')}</span></td></tr>`}).join('');
+  $('#runLog').innerHTML=S.runs.length?S.runs.slice(-12).reverse().map((r,i)=>`<li><span>${nice(r.date)}<br><span class="small mute">Week ${r.w}, Run ${r.r}${r.pain>=4?' (repeat)':''}</span></span><span>Pain ${r.pain}/10 <button class="x" data-act="rdel" data-i="${S.runs.length-1-i}" aria-label="Delete run">✕</button></span></li>`).join(''):'<li class="mute">No runs yet.</li>';
+  $('#legTick').classList.toggle('on',!!(S.days[today()]||{}).legs);
+}
+
+/* ---------- timer ---------- */
+let T=null,ac=null,wl=null;
+function beep(f,ms,at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+at;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.4,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+ms/1000);o.start(t0);o.stop(t0+ms/1000+0.05)}catch(e){}}
+function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+async function lock(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function cue(sg){if(sg.k==='run'){beep(880,180);beep(880,180,.25);say(`Run, ${dur(sg.s)}`)}else if(sg.k==='walk'){beep(520,350);say(`Walk, ${dur(sg.s)}`)}else if(sg.k==='cool'){beep(520,350);say('Cool-down walk, 5 minutes')}else say('Warm-up walk, 5 minutes. Then the run starts.')}
+const mmss=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+function startRun(){const p=curPlan();T={segs:segsFor(p),start:Date.now(),paused:null,pausedTot:0,idx:-1,tot:segsFor(p).reduce((t,x)=>t+x.s,0)};beep(660,120);lock();$('#timer').classList.add('on');$('#tPause').textContent='Pause';tick();T.iv=setInterval(tick,250)}
+function elapsed(){return((T.paused||Date.now())-T.start-T.pausedTot)/1000}
+function tick(){if(!T)return;const e=elapsed();if(e>=T.tot){endRun(true);return}
+  let acc=0,i=0;while(i<T.segs.length&&acc+T.segs[i].s<=e){acc+=T.segs[i].s;i++}
+  const sg=T.segs[i];if(i!==T.idx){T.idx=i;cue(sg)}
+  const left=acc+sg.s-e,reps=T.segs.filter(x=>x.k==='run').length,nx=T.segs[i+1];
+  const el=$('#timer');el.className='on '+sg.k+(T.paused?' paused':'');
+  $('#tPhase').textContent=T.paused?'Paused':sg.t;$('#tClock').textContent=mmss(Math.ceil(left));
+  $('#tSub').textContent=sg.k==='run'?`Run ${sg.n} of ${reps}`:sg.k==='walk'?'Walk briskly, catch your breath':sg.k==='warm'?'Easy pace, loosen up':'Almost done. Easy pace.';
+  $('#tNext').textContent=nx?`Next: ${nx.t.toLowerCase()} ${dur(nx.s)}`:'Last part';
+  $('#tBar').style.width=(e/T.tot*100).toFixed(1)+'%';$('#tTotal').textContent=`${mmss(e)} of ${mmss(T.tot)}`}
+function skip(){if(!T)return;const e=elapsed();let acc=0;for(const sg of T.segs){acc+=sg.s;if(acc>e){T.start-=(acc-e)*1000+50;break}}tick()}
+function endRun(finished){if(!T)return;clearInterval(T.iv);const e=elapsed();T=null;$('#timer').classList.remove('on');try{wl&&wl.release()}catch(x){}wl=null;
+  if(finished){beep(880,150);beep(990,150,.2);beep(1175,300,.4);say('Done. Great work.')}
+  if(finished||e>60)openFinish(finished)}
+let PAIN=null;
+function openFinish(full){PAIN=null;$('#fSub').textContent=`Week ${S.pos.w}, Run ${S.pos.r}${full?'':' (ended early)'}.`;$('#fMsg').textContent='';
+  $('#pain').innerHTML=Array.from({length:11},(_,i)=>`<button data-act="pain" data-v="${i}">${i}</button>`).join('');$('#finish').classList.add('on')}
+function saveRun(){if(PAIN===null){$('#fMsg').textContent='Tap a number first.';return}
+  S.runs.push({w:S.pos.w,r:S.pos.r,date:today(),pain:PAIN});const d=day(today());d.walk=d.walk||false;
+  if(PAIN<4){S.pos.r++;if(S.pos.r>3){S.pos.r=1;S.pos.w++}}
+  save();$('#finish').classList.remove('on');render();
+  if(PAIN>=7)alertBox('That much pain means rest. Take 3–5 days off running (walking is fine), ice your shins, and keep up the lower-leg routine. If it hurts in one spot on the bone, or while resting, see a doctor.');
+  else if(PAIN>=4)alertBox('You\'ll repeat this run next time instead of moving on. That\'s how you avoid shin splints this time.')}
+function alertBox(m){const n=$('#nextRun');n.insertAdjacentHTML('afterbegin',`<div class="tip warn">${esc(m)}</div>`)}
+
+/* ---------- render ---------- */
+function render(){const p=document.body.dataset.page;if(p==='today')rToday();else if(p==='eat')rEat();else if(p==='weight')rWeight();else rRun();
+  if(p!=='today')$('#sub').textContent=p==='weight'?(S.weights[today()]?'Weighed in today':'Not weighed in yet today'):PAGES[p][1]}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='dprev'){V=addDays(V,-1);rToday()}
+  else if(a==='dnext'){if(V<today()){V=addDays(V,1);rToday()}}
+  else if(a==='pick'){V=b.dataset.d;rToday();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='walk'||a==='legs'){const d=day(V);d[a]=!d[a];save();rToday()}
+  else if(a==='leg'){const d=day(today());d.legs=!d.legs;save();rRun()}
+  else if(a==='food'){const d=day(V);d.food=d.food===b.dataset.v?'':b.dataset.v;save();rToday()}
+  else if(a==='tws'){const v=parseFloat($('#tw').value);if(v>50&&v<1000){S.weights[V]=Math.round(v*10)/10;save();rToday()}}
+  else if(a==='wsave'){const v=parseFloat($('#wVal').value),d=$('#wDate').value;if(d&&v>50&&v<1000){S.weights[d]=Math.round(v*10)/10;$('#wVal').value='';save();rWeight()}}
+  else if(a==='wdel'){delete S.weights[b.dataset.d];save();rWeight()}
+  else if(a==='goalsave'){const v=parseFloat($('#goal').value);S.set.goal=v>50?v:'';save();rWeight()}
+  else if(a==='start')startRun();
+  else if(a==='manual')openFinish(true);
+  else if(a==='tpause'){if(!T)return;if(T.paused){T.pausedTot+=Date.now()-T.paused;T.paused=null;b.textContent='Pause'}else{T.paused=Date.now();b.textContent='Resume';speechSynthesis&&speechSynthesis.cancel()}tick()}
+  else if(a==='tskip')skip();
+  else if(a==='tend')endRun(false);
+  else if(a==='pain'){PAIN=+b.dataset.v;document.querySelectorAll('#pain button').forEach(x=>x.classList.toggle('on',x===b));$('#fMsg').textContent=PAIN>=7?'Ouch. Save it and read the note on the Run page.':PAIN>=4?'You\'ll repeat this run next time.':'Good. On to the next run.'}
+  else if(a==='fsave')saveRun();
+  else if(a==='fcancel'){$('#finish').classList.remove('on')}
+  else if(a==='rdel'){S.runs.splice(+b.dataset.i,1);save();rRun()}
+  else if(a==='restartweek'){S.pos.r=1;save();rRun()}
+  else if(a==='backweek'){S.pos.w=Math.max(1,Math.min(S.pos.w,13)-1);S.pos.r=1;save();rRun()}
+  else if(a==='restartplan'){S.pos={w:1,r:1};save();rRun()}
+  else if(a==='copy'){const t=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('#bmsg').textContent='Backup copied. Paste it somewhere safe.',()=>{$('#restore').hidden=false;$('#restoreTxt').value=t;$('#bmsg').textContent='Couldn\'t copy automatically. Select the text in the box and copy it.'})}
+  else if(a==='showrestore'){$('#restore').hidden=!$('#restore').hidden}
+  else if(a==='restore'){try{const o=JSON.parse($('#restoreTxt').value);if(!o||!o.weights||!o.days)throw 0;S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});save();$('#bmsg').textContent='Restored.';$('#restore').hidden=true;render()}catch(x){$('#bmsg').textContent='That doesn\'t look like a Steady backup.'}}
+});
+document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
+  if(id==='vd'&&v){V=v>today()?today():v;rToday()}
+  else if(id==='bed'||id==='wake'){day(V)[id]=v;save();rToday()}
+  else if(id==='bedGoal'||id==='wakeGoal'){S.set[id]=v;save();rToday()}
+  else if(id==='rot'&&v){S.set.rot=v;save();rEat()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tw')$('[data-act=tws]').click();if(e.key==='Enter'&&e.target.id==='wVal')$('[data-act=wsave]').click()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T){lock();tick()}else if(V!==today()&&document.body.dataset.page==='today'){}render()}});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1)||'today');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

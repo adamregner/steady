@@ -168,7 +168,12 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <ul class="list"><li><span><b>3 run days</b><br><span class="small mute">Never two in a row, like Mon, Wed, Fri</span></span></li>
 <li><span><b>Walk + stretch on the other days</b><br><span class="small mute">Stretching with the Sage app</span></span><a class="btn" href="https://adamregner.github.io/sage/" style="display:flex;align-items:center;text-decoration:none">Open Sage</a></li></ul>
 <div class="row" style="margin-top:10px"><button class="tick" id="legTick" data-act="leg" aria-label="Stretched today"></button><span>Stretched today</span></div>
-<div class="tip">If shin soreness ever comes back, add calf raises: up on your toes, lower slowly over 3 seconds, 2 × 15. It's the one move with the best evidence for protecting shins.</div></div>
+</div>
+<div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes, 3–4 times a week. Strengthening is what the research shows protects shins and ankles. Body weight only.</p>
+<ul class="list"><li><span><b>Calf raises</b><br><span class="small mute">Up on your toes, lower slowly over 3 seconds</span></span><span>2 × 15</span></li>
+<li><span><b>Toe raises</b><br><span class="small mute">Back against a wall, lift your toes toward your shins</span></span><span>2 × 15</span></li>
+<li><span><b>Single-leg balance</b><br><span class="small mute">Later, try it with your eyes closed</span></span><span>3 × 30 s each</span></li></ul>
+<div class="row" style="margin-top:10px"><button class="tick" id="legsTick" data-act="legs2" aria-label="Lower-leg routine done today"></button><span>Done today</span></div></div>
 <div class="card"><h2>Rules that keep your shins safe</h2><ul style="padding-left:18px;margin:0" class="small">
 <li><b>Never run two days in a row.</b> 3 runs a week; walk on the other days.</li>
 <li><b>Slow enough to talk</b> in full sentences.</li>
@@ -333,6 +338,7 @@ function rToday(){
   <div class="item"><button class="tick ${x.walk?'on':''}" data-act="walk" aria-label="Walked today"></button><div><b>Walk</b><small>Your daily exercise. Any walk counts.</small></div><span></span></div>
   <div class="item"><span class="tick ${r?'on':''}" aria-hidden="true"></span><div><b>Run</b>${runLine}</div>${!r&&!ry&&isT&&S.pos.w<=12?'<button data-go="run">Go</button>':'<span></span>'}</div>
   <div class="item"><button class="tick ${x.stretch?'on':''}" data-act="stretch" aria-label="Stretched today"></button><div><b>Stretch</b><small>With the Sage app, on your walk days</small></div><a class="btn" href="https://adamregner.github.io/sage/" style="display:flex;align-items:center;text-decoration:none">Sage</a></div>
+  <div class="item"><button class="tick ${x.legs?'on':''}" data-act="legs" aria-label="Lower-leg routine done"></button><div><b>Lower-leg routine</b><small>Calf raises, toe raises, balance. 5 min, 3–4× a week.</small></div><span></span></div>
   <div class="item"><span class="tick ${x.food?'on':''}" aria-hidden="true"></span><div><b>Ate to the plan</b><small>A snack here and there still counts as yes.</small></div><span class="seg">${foods.map(f=>`<button class="${x.food===f?'on':''}" data-act="food" data-v="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</span></div>
   <div class="item"><span class="tick ${x.bed&&x.wake?'on':''}" aria-hidden="true"></span><div><b>Sleep</b><small>When you went to bed last night and woke up today.${S.set.bedGoal||S.set.wakeGoal?' Goal: '+(S.set.bedGoal?'bed '+fmtT(S.set.bedGoal):'')+(S.set.bedGoal&&S.set.wakeGoal?', ':'')+(S.set.wakeGoal?'up '+fmtT(S.set.wakeGoal):''):''}</small>
   <div class="times"><label>Went to bed<input type="time" id="bed" value="${x.bed||''}"></label><label>Woke up<input type="time" id="wake" value="${x.wake||''}"></label></div>
@@ -400,7 +406,7 @@ function rRun(){
   <div class="row"><button class="pri" data-act="start" style="flex:1">Start run</button><button data-act="manual">Log without timer</button></div>`;
   $('#plan').innerHTML=PLAN.map((q,i)=>{const w=i+1,c=[1,2,3].map(r=>S.runs.some(x=>x.w===w&&x.r===r&&x.pain<4));return `<tr class="${w===S.pos.w?'cur':''}"><td>Wk ${w}</td><td>${desc(q)}</td><td><span class="dots">${c.map(o=>`<i class="${o?'on':''}"></i>`).join('')}</span></td></tr>`}).join('');
   $('#runLog').innerHTML=S.runs.length?S.runs.slice(-12).reverse().map((r,i)=>`<li><span>${nice(r.date)}<br><span class="small mute">Week ${r.w}, Run ${r.r}${r.pain>=4?' (repeat)':''}</span></span><span>Pain ${r.pain}/10 <button class="x" data-act="rdel" data-i="${S.runs.length-1-i}" aria-label="Delete run">✕</button></span></li>`).join(''):'<li class="mute">No runs yet.</li>';
-  $('#legTick').classList.toggle('on',!!(S.days[today()]||{}).stretch);
+  $('#legTick').classList.toggle('on',!!(S.days[today()]||{}).stretch);$('#legsTick').classList.toggle('on',!!(S.days[today()]||{}).legs);
 }
 
 /* ---------- timer ---------- */
@@ -447,7 +453,8 @@ document.addEventListener('click',e=>{
   if(a==='dprev'){V=addDays(V,-1);rToday()}
   else if(a==='dnext'){if(V<today()){V=addDays(V,1);rToday()}}
   else if(a==='pick'){V=b.dataset.d;rToday();window.scrollTo({top:0,behavior:'smooth'})}
-  else if(a==='walk'||a==='stretch'){const d=day(V);d[a]=!d[a];save();rToday()}
+  else if(a==='walk'||a==='stretch'||a==='legs'){const d=day(V);d[a]=!d[a];save();rToday()}
+  else if(a==='legs2'){const d=day(today());d.legs=!d.legs;save();rRun()}
   else if(a==='leg'){const d=day(today());d.stretch=!d.stretch;save();rRun()}
   else if(a==='food'){const d=day(V);d.food=d.food===b.dataset.v?'':b.dataset.v;save();rToday()}
   else if(a==='tws'){const v=parseFloat($('#tw').value);if(v>50&&v<1000){S.weights[V]=Math.round(v*10)/10;save();rToday()}}

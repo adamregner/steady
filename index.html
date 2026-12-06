@@ -23,7 +23,7 @@ header{padding:14px 16px 6px;max-width:680px;margin:0 auto}
 header h1{margin:0;font-size:30px;letter-spacing:-.02em;line-height:1.1}
 header p{margin:2px 0 0;color:var(--mute);font-size:15px}
 main{max-width:680px;margin:0 auto;padding:0 12px}
-section[data-p]{display:none}body[data-page=today] [data-p=today],body[data-page=eat] [data-p=eat],body[data-page=weight] [data-p=weight],body[data-page=run] [data-p=run]{display:block}
+section[data-p]{display:none}body[data-page=today] [data-p=today],body[data-page=week] [data-p=week],body[data-page=eat] [data-p=eat],body[data-page=weight] [data-p=weight],body[data-page=run] [data-p=run]{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
 .card h2{margin:0 0 8px;font-size:19px;letter-spacing:-.01em}
 .card h3{margin:14px 0 6px;font-size:16px}
@@ -84,7 +84,7 @@ details ol{padding-left:20px;margin:6px 0}details ol li{margin-bottom:6px}
 .dots{display:inline-flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green)}.dots i.on{background:var(--green)}
 .plan td:first-child{white-space:nowrap;font-weight:600}
 .plan tr.cur td{background:color-mix(in srgb,var(--green) 12%,transparent)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);min-height:54px;padding:4px 0}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current=page]{color:var(--ink)}
@@ -127,8 +127,15 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <li><b>Caffeine</b> 6 hours before bed still cut sleep by about an hour in one study, even when people didn't notice.</li>
 <li><b>Sleep helps weight loss.</b> On the same diet, people sleeping 5½ hours lost about half as much fat as people sleeping 8½, and were hungrier.</li>
 <li>Can't fall asleep after about 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</li></ul></details></div>
-<div class="card"><h2>Last 4 weeks</h2><p class="small mute">Each day fills in as you check off its 4 things: weigh-in, exercise, food plan, sleep times. Tap a day to see or fix it.</p><div class="cal" id="cal"></div>
-<div class="legend"><span>0</span><i style="background:var(--bg)"></i><i style="background:color-mix(in srgb,var(--green) 25%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 50%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 75%,var(--card))"></i><i style="background:var(--green)"></i><span>4 of 4</span></div></div>
+</section>
+
+<!-- WEEK -->
+<section data-p="week">
+<div class="card"><div class="dateRow"><button data-act="wkprev" aria-label="Previous week">‹</button><b id="wkLbl" style="text-align:center"></b><button data-act="wknext" aria-label="Next week">›</button></div>
+<div class="cal" id="cal"></div>
+<div class="legend"><span>0</span><i style="background:var(--bg)"></i><i style="background:color-mix(in srgb,var(--green) 25%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 50%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 75%,var(--card))"></i><i style="background:var(--green)"></i><span>4 of 4</span></div>
+<p class="small mute" style="margin:8px 0 0">Each day fills in as you check off its 4 things: weigh-in, exercise, food plan, sleep times. Tap a day to open it.</p></div>
+<div class="card" id="weekList"></div>
 </section>
 
 <!-- EAT -->
@@ -212,6 +219,7 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 
 <nav class="tabs" aria-label="Pages">
 <button data-go="today"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>Today</button>
+<button data-go="week"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>Week</button>
 <button data-go="eat"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Eat</button>
 <button data-go="weight"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M12 8l2-2M8 9a4 4 0 0 1 8 0"/></svg>Weight</button>
 <button data-go="run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4M7 12l3-4 4 1 2 4 3 1M10 8l1.5 7.5"/></svg>Run</button>
@@ -389,11 +397,12 @@ async function plSync(){
     if(r.ok){const p=await scUnlock(await r.json(),SC.code);if(p&&Array.isArray(p.days)&&p.days.length){const first=p.days[0].date,cut=addDays(today(),-14);p.past=(PL&&Array.isArray(PL.days)?[...(PL.past||[]),...PL.days]:[]).filter(x=>x&&x.date<first&&x.date>=cut);PL=p;try{localStorage.setItem('steady-plan',JSON.stringify(p))}catch(e){}}}
   }catch(e){}
   if(document.body.dataset.page==='today'){rPlan();rSleep()}
+  else if(document.body.dataset.page==='week')rWeek();
 }
 function rPlan(){
   const el=$('#weekPlan');if(!el)return;el.hidden=false;
-  if(!SC.code){el.innerHTML='<h2>This week</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your scale code on the Weight page to turn it on.</p>';return}
-  if(!PL||!PL.days){el.innerHTML='<h2>This week</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
+  if(!SC.code){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your scale code on the Weight page to turn it on.</p>';return}
+  if(!PL||!PL.days){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
   const ex=x=>x.run?'Run at '+esc(x.run):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
   const big=x=>x.food?x.food==='big':!!x.breakfast;
@@ -402,7 +411,6 @@ function rPlan(){
   let h=`<h2>${V===today()?"Today's plan":'Plan for '+nice(V)}</h2>`;
   h+=d?`<div class="pt"><div><span>Work</span><b>${esc(d.work||'Off')}</b></div><div><span>Exercise</span><b>${ex(d)}</b></div><div><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack':'Normal day'}</b></div><div><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
       :'<p class="small mute">No plan for this day. It updates every morning at 5.</p>';
-  h+=`<details style="border:0"><summary class="small mute" style="padding:10px 0 4px">Next 7 days: lunches ${esc(PL.lunches||'')}, cook ${esc(PL.cook||'')}</summary><ul class="list">${PL.days.map(x=>`<li${x.date===V?' style="font-weight:700"':''}><span>${wd(x.date)} <span class="small mute">${esc(x.work||'Off')}</span></span><span class="small" style="text-align:right">${x.run?'Run '+esc(x.run):'Walk + stretch'}${big(x)?' · big food day':''}${early(x)}</span></li>`).join('')}</ul>${PL.note?`<p class="small mute">${esc(PL.note)}</p>`:''}</details>`;
   el.innerHTML=h;
 }
 
@@ -537,7 +545,7 @@ const totalMin=p=>Math.round(segsFor(p).reduce((t,x)=>t+x.s,0)/60);
 
 /* ---------- view state ---------- */
 let V=today();
-const PAGES={today:['Today',''],eat:['Eat','French lunches, fresh dinners, no counting'],weight:['Weight',''],run:['Run','Run/walk, built to protect your shins']};
+const PAGES={today:['Today',''],week:['Week',''],eat:['Eat','French lunches, fresh dinners, no counting'],weight:['Weight',''],run:['Run','Run/walk, built to protect your shins']};
 function go(p){if(!PAGES[p])p='today';document.body.dataset.page=p;document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.go===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#ttl').textContent=PAGES[p][0];render();window.scrollTo(0,0)}
 
 /* ---------- helpers ---------- */
@@ -568,14 +576,32 @@ function rToday(){
   <div class="item"><span class="tick ${x.bed&&x.wake?'on':''}" aria-hidden="true"></span><div><b>Sleep</b><small>When you went to bed last night and woke up today.<span id="sleepGoal"></span></small>
   <div class="times"><label>Went to bed<input type="time" id="bed" value="${x.bed||''}"></label><label>Woke up<input type="time" id="wake" value="${x.wake||''}"></label></div>
   <details style="border:0"><summary class="small mute" style="padding:8px 0">Normal wake-up time</summary><div class="times"><label>On days off<input type="time" id="wakeGoal" value="${S.set.wakeGoal}"></label><span class="small mute" style="align-self:end">Work days wake earlier when they need to. Bedtime follows from it.</span></div></details></div><span></span></div>`;
-  const t=today(),start=addDays(mondayOf(t),-21);
-  let h=['M','T','W','T','F','S','S'].map(d=>`<span class="dh">${d}</span>`).join('');
-  for(let i=0;i<28;i++){const d=addDays(start,i),fut=d>t,sc=fut?0:score(d);const bg=sc?`color-mix(in srgb,var(--green) ${sc*25}%,var(--card))`:'var(--bg)';
-    h+=`<button style="background:${bg};color:${sc>=3?'#fff':'var(--ink)'}" class="${d===V?'sel':''} ${fut?'fut':''}" data-act="pick" data-d="${d}" ${fut?'disabled':''} aria-label="${nice(d)}, ${sc} of 4">${parse(d).getDate()}</button>`}
-  $('#cal').innerHTML=h;
   rPlan();rSleep();
 }
 const fmtT=v=>{const [h,m]=v.split(':').map(Number);return `${(h%12)||12}:${pad(m)} ${h<12?'am':'pm'}`};
+
+/* ---------- WEEK ----------
+   One week at a time (Mon–Sun), arrows step back through past weeks; WK=0 is this week.
+   Below it, the whole plan from the 5 AM planner. */
+let WK=0;
+function rWeek(){
+  const t=today(),start=addDays(mondayOf(t),WK*7),end=addDays(start,6);
+  const md=d=>parse(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  $('#wkLbl').textContent=WK===0?'This week':WK===-1?'Last week':md(start)+' – '+md(end);
+  $('#sub').textContent=md(start)+' – '+md(end);
+  document.querySelector('[data-act=wknext]').disabled=WK>=0;
+  let h=['M','T','W','T','F','S','S'].map(d=>`<span class="dh">${d}</span>`).join('');
+  for(let i=0;i<7;i++){const d=addDays(start,i),fut=d>t,sc=fut?0:score(d);const bg=sc?`color-mix(in srgb,var(--green) ${sc*25}%,var(--card))`:'var(--bg)';
+    h+=`<button style="background:${bg};color:${sc>=3?'#fff':'var(--ink)'}" class="${d===t?'sel':''} ${fut?'fut':''}" data-act="pick" data-d="${d}" ${fut?'disabled':''} aria-label="${nice(d)}, ${sc} of 4">${parse(d).getDate()}</button>`}
+  $('#cal').innerHTML=h;
+  const el=$('#weekList');
+  if(!SC.code){el.innerHTML='<h2>The plan</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your scale code on the Weight page to turn it on.</p>';return}
+  if(!PL||!PL.days){el.innerHTML='<h2>The plan</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
+  const wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
+  const big=x=>x.food?x.food==='big':!!x.breakfast;
+  const early=x=>wakeMin(x.date)!==tm(S.set.wakeGoal||'07:00')?' · up '+fm(wakeMin(x.date)):'';
+  el.innerHTML=`<h2>Next 7 days</h2>${PL.lunches||PL.cook?`<p class="small mute" style="margin:0 0 4px">Lunches: ${esc(PL.lunches||'')}. Cook: ${esc(PL.cook||'')}.</p>`:''}<ul class="list">${PL.days.filter(x=>x.date>=t).map(x=>`<li${x.date===t?' style="font-weight:700"':''}><span>${wd(x.date)} <span class="small mute">${esc(x.work||'Off')}</span></span><span class="small" style="text-align:right">${x.run?'Run '+esc(x.run):'Walk + stretch'}${big(x)?' · big food day':''}${early(x)}</span></li>`).join('')}</ul>${PL.note?`<p class="small mute">${esc(PL.note)}</p>`:''}`;
+}
 
 /* ---------- EAT ---------- */
 function rEat(){
@@ -669,7 +695,7 @@ function saveRun(){if(PAIN===null){$('#fMsg').textContent='Tap a number first.';
 function alertBox(m){const n=$('#nextRun');n.insertAdjacentHTML('afterbegin',`<div class="tip warn">${esc(m)}</div>`)}
 
 /* ---------- render ---------- */
-function render(){const p=document.body.dataset.page;if(p==='today')rToday();else if(p==='eat')rEat();else if(p==='weight')rWeight();else rRun();
+function render(){const p=document.body.dataset.page;if(p==='today')rToday();else if(p==='week')rWeek();else if(p==='eat')rEat();else if(p==='weight')rWeight();else rRun();
   if(p!=='today')$('#sub').textContent=p==='weight'?(S.weights[today()]?'Weighed in today':'Not weighed in yet today'):PAGES[p][1];
   scRender();bkRender()}
 
@@ -679,7 +705,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='dprev'){V=addDays(V,-1);rToday()}
   else if(a==='dnext'){if(V<today()){V=addDays(V,1);rToday()}}
-  else if(a==='pick'){V=b.dataset.d;rToday();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(a==='pick'){V=b.dataset.d;location.hash='today'}
+  else if(a==='wkprev'){WK--;rWeek()}
+  else if(a==='wknext'){if(WK<0){WK++;rWeek()}}
   else if(a==='walk'||a==='stretch'||a==='legs'){const d=day(V);d[a]=!d[a];save();rToday()}
   else if(a==='legs2'){const d=day(today());d.legs=!d.legs;save();rRun()}
   else if(a==='leg'){const d=day(today());d.stretch=!d.stretch;save();rRun()}

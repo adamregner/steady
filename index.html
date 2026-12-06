@@ -439,7 +439,7 @@ function rSleep(){
   add(w+.1,'Pray and read your Bible','20 minutes, before anything else');
   add(w+20,'Get ready, breakfast','20 minutes');
   const trip=p&&/clayton/i.test(p.work||'');
-  if(lv)add(tm(lv),trip?'Leave for the site':'Leave for work','The trip out counts as your morning light');
+  if(lv)add(tm(lv),trip?'Leave for the site':(!p||/^off$/i.test(p.work||'Off'))?'Leave the house':'Leave for work',tm(lv)<600?'The trip out counts as your morning light':'');
   const rt=p&&p.run?/(\d{1,2}):(\d{2})\s*([AP])M/i.exec(p.run):null;
   if(rt)add((+rt[1]%12+(rt[3].toUpperCase()==='P'?12:0))*60+ +rt[2],'Run','Outside, morning light');
   else if(p&&/^\d{1,2}:\d{2}$/.test(p.walk||'')){

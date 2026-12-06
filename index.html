@@ -190,7 +190,7 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <div class="card" id="nextRun"></div>
 <div class="card"><h2>Your week</h2>
 <ul class="list"><li><span><b>3 run days</b><br><span class="small mute">Never two in a row, like Mon, Wed, Fri</span></span></li>
-<li><span><b>Walk + stretch on the other days</b><br><span class="small mute">Stretching with the Sage app</span></span><a class="btn" href="https://adamregner.github.io/sage/" style="display:flex;align-items:center;text-decoration:none">Open Sage</a></li></ul>
+<li><span><b>Walk + stretch on the other days</b><br><span class="small mute">Stretching with the Sage app</span></span></li></ul>
 <div class="row" style="margin-top:10px"><button class="tick" id="legTick" data-act="leg" aria-label="Stretched today"></button><span>Stretched today</span></div>
 </div>
 <div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes, 3–4 times a week. Strengthening is what the research shows protects shins and ankles. Body weight only.</p>
@@ -432,7 +432,7 @@ function rToday(){
   <div class="item"><span class="tick ${w?'on':''}" aria-hidden="true"></span><div><b>Weigh in</b><small>${w?'7-day average '+avg7(V).toFixed(1)+' lbs':'Morning, after the bathroom, before food'}</small></div><span class="row"><input class="w" id="tw" inputmode="decimal" placeholder="lbs" value="${w??''}" aria-label="Weight"><button data-act="tws">${w?'Update':'Save'}</button></span></div>
   <div class="item"><button class="tick ${x.walk?'on':''}" data-act="walk" aria-label="Walked today"></button><div><b>Walk</b><small>Best in the morning, outside: the sun sets your body clock.</small></div><span></span></div>
   <div class="item"><span class="tick ${r?'on':''}" aria-hidden="true"></span><div><b>Run</b>${runLine}</div>${!r&&!ry&&isT&&S.pos.w<=12?'<button data-go="run">Go</button>':'<span></span>'}</div>
-  <div class="item"><button class="tick ${x.stretch?'on':''}" data-act="stretch" aria-label="Stretched today"></button><div><b>Stretch</b><small>With the Sage app, on your walk days</small></div><a class="btn" href="https://adamregner.github.io/sage/" style="display:flex;align-items:center;text-decoration:none">Sage</a></div>
+  <div class="item"><button class="tick ${x.stretch?'on':''}" data-act="stretch" aria-label="Stretched today"></button><div><b>Stretch</b><small>With the Sage app, on your walk days</small></div><span></span></div>
   <div class="item"><button class="tick ${x.legs?'on':''}" data-act="legs" aria-label="Lower-leg routine done"></button><div><b>Lower-leg routine</b><small>Calf raises, toe raises, balance. 5 min, 3–4× a week.</small></div><span></span></div>
   <div class="item"><span class="tick ${x.food?'on':''}" aria-hidden="true"></span><div><b>Ate to the plan</b><small>A snack here and there still counts as yes.</small></div><span class="seg">${foods.map(f=>`<button class="${x.food===f?'on':''}" data-act="food" data-v="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</span></div>
   <div class="item"><span class="tick ${x.bed&&x.wake?'on':''}" aria-hidden="true"></span><div><b>Sleep</b><small>When you went to bed last night and woke up today.${S.set.bedGoal||S.set.wakeGoal?' Goal: '+(S.set.bedGoal?'bed '+fmtT(S.set.bedGoal):'')+(S.set.bedGoal&&S.set.wakeGoal?', ':'')+(S.set.wakeGoal?'up '+fmtT(S.set.wakeGoal):''):''}</small>

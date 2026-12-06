@@ -234,9 +234,9 @@ const money=x=>'$'+x.toFixed(2);
 const $=s=>document.querySelector(s);
 const mondayOf=s=>{const d=parse(s);const k=(d.getDay()+6)%7;return addDays(s,-k)};
 
-const def=()=>({weights:{},days:{},runs:[],pos:{w:1,r:1},set:{goal:'',rot:mondayOf(today()),bedGoal:'',wakeGoal:''}});
+const def=()=>({weights:{},days:{},runs:[],pos:{w:1,r:1},set:{goal:'',rot:'2026-12-07',bedGoal:'',wakeGoal:''}});
 let S=def();
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});if(S.set.rot<'2026-12-07'&&!S.set.rotSet)S.set.rot='2026-12-07';}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=d=>S.days[d]||(S.days[d]={});
 
@@ -559,7 +559,7 @@ document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   if(id==='vd'&&v){V=v>today()?today():v;rToday()}
   else if(id==='bed'||id==='wake'){day(V)[id]=v;save();rToday()}
   else if(id==='bedGoal'||id==='wakeGoal'){S.set[id]=v;save();rToday()}
-  else if(id==='rot'&&v){S.set.rot=v;save();rEat()}});
+  else if(id==='rot'&&v){S.set.rot=v;S.set.rotSet=true;save();rEat()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tw')$('[data-act=tws]').click();if(e.key==='Enter'&&e.target.id==='wVal')$('[data-act=wsave]').click()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T){lock();tick()}else if(V!==today()&&document.body.dataset.page==='today'){}render();scSync()}});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));

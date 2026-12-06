@@ -1,6 +1,6 @@
 // Serves the app from cache so it opens offline, and refreshes the cache in the background.
 // Bump VERSION on every change so installed copies pick it up.
-const VERSION = 'steady-v4';
+const VERSION = 'steady-v5';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,8 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // Only cache the app itself; scale data (api.github.com) must always be fresh.
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(e.request, { ignoreSearch: true });
     const fresh = fetch(e.request).then(res => {

@@ -153,6 +153,9 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <div class="legend"><i style="background:var(--blue);border-radius:50%;width:10px;height:10px;opacity:.45"></i>daily weigh-in <i style="background:var(--blue);height:4px;width:18px;border:0"></i>7-day average <span id="goalKey"></span></div></div>
 <div class="card"><h2>Log a weigh-in</h2><div class="row"><input type="date" id="wDate"><input class="w" id="wVal" inputmode="decimal" placeholder="lbs" aria-label="Weight in pounds"><button class="pri" data-act="wsave">Save</button></div>
 <p class="small mute">Every morning, after the bathroom, before you eat or drink. Same scale.</p></div>
+<div class="card"><h2>Scale</h2><p class="small mute" id="scMsg">Your Renpho scale can fill in weigh-ins by itself. Enter your scale code once.</p>
+<div class="row" id="scForm"><input id="scCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-label="Scale code"><button class="pri" data-act="scsave">Connect</button></div>
+<div class="row" id="scOn" hidden><button data-act="scsync">Check now</button><button data-act="scoff">Disconnect</button></div></div>
 <div class="card"><h2>How to read it</h2><ul style="padding-left:18px;margin:0" class="small">
 <li>Daily weight jumps 1–3 lbs from water and salt. That's normal, so ignore single days.</li>
 <li>Watch the <b>7-day average</b>. Aim for it to drop about <b>1–2 lbs a week</b>.</li>
@@ -234,6 +237,48 @@ let S=def();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=d=>S.days[d]||(S.days[d]={});
+
+/* ---------- scale sync ----------
+   The home server reads the Renpho scale and posts an ENCRYPTED copy of the
+   weigh-ins to github.com/adamregner/steady-sync. Only the scale code (kept on
+   this phone, never in this page) can unlock it. Scale weights fill empty days
+   and update days the scale filled before; a weight you typed is never replaced. */
+const SC_URL='https://api.github.com/repos/adamregner/steady-sync/contents/weights.enc.json';
+const SC_KEY='steady-scale';
+let SC=(()=>{try{return JSON.parse(localStorage.getItem(SC_KEY)||'null')||{}}catch(e){return{}}})();
+const scSave=()=>{try{localStorage.setItem(SC_KEY,JSON.stringify(SC))}catch(e){}};
+async function scUnlock(blob,code){
+  const c=code.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const b=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b(blob.salt),iterations:blob.rounds},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(blob.iv)},key,b(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let scBusy=false,scLast=0;
+async function scSync(force){
+  if(!SC.code||scBusy||(!force&&Date.now()-scLast<60000))return;
+  scBusy=true;scLast=Date.now();
+  try{
+    const r=await fetch(SC_URL+'?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});
+    if(!r.ok)throw new Error('net');
+    let data;try{data=await scUnlock(await r.json(),SC.code)}catch(e){throw new Error('code')}
+    const from=SC.days||(SC.days={});let n=0;
+    for(const [d,w] of Object.entries(data.weights||{})){
+      if(!(w>50&&w<1000))continue;
+      if(S.weights[d]==null||from[d]){if(S.weights[d]!==w){S.weights[d]=w;n++}from[d]=true}
+    }
+    SC.ok=Date.now();SC.err='';scSave();if(n){save()}
+  }catch(e){SC.err=e.message==='code'?'code':'net';scSave()}
+  scBusy=false;render();
+}
+function scRender(){
+  const m=$('#scMsg');if(!m)return;const on=!!SC.code;
+  $('#scForm').hidden=on;$('#scOn').hidden=!on;
+  if(!on){m.textContent=SC.err==='code'?'That code didn\'t work. Check it and try again.':'Your Renpho scale can fill in weigh-ins by itself. Enter your scale code once.';return}
+  const t=SC.ok?new Date(SC.ok).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+  m.textContent=SC.err==='net'?'Connected. Couldn\'t reach the scale data just now; it will try again next time you open the app.':SC.ok?`Connected. Weigh-ins fill in by themselves. Last checked ${t}.`:'Connected. Checking…';
+}
 
 /* ---------- data ---------- */
 const LUNCH=[
@@ -444,7 +489,8 @@ function alertBox(m){const n=$('#nextRun');n.insertAdjacentHTML('afterbegin',`<d
 
 /* ---------- render ---------- */
 function render(){const p=document.body.dataset.page;if(p==='today')rToday();else if(p==='eat')rEat();else if(p==='weight')rWeight();else rRun();
-  if(p!=='today')$('#sub').textContent=p==='weight'?(S.weights[today()]?'Weighed in today':'Not weighed in yet today'):PAGES[p][1]}
+  if(p!=='today')$('#sub').textContent=p==='weight'?(S.weights[today()]?'Weighed in today':'Not weighed in yet today'):PAGES[p][1];
+  scRender()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -460,6 +506,9 @@ document.addEventListener('click',e=>{
   else if(a==='tws'){const v=parseFloat($('#tw').value);if(v>50&&v<1000){S.weights[V]=Math.round(v*10)/10;save();rToday()}}
   else if(a==='wsave'){const v=parseFloat($('#wVal').value),d=$('#wDate').value;if(d&&v>50&&v<1000){S.weights[d]=Math.round(v*10)/10;$('#wVal').value='';save();rWeight()}}
   else if(a==='wdel'){delete S.weights[b.dataset.d];save();rWeight()}
+  else if(a==='scsave'){const c=$('#scCode').value.trim();if(!c)return;SC={code:c};scSave();scRender();scSync(true).then(()=>{if(SC.err==='code'){SC={err:'code'};scSave()}else $('#scCode').value='';render()})}
+  else if(a==='scsync')scSync(true);
+  else if(a==='scoff'){SC={};scSave();render()}
   else if(a==='goalsave'){const v=parseFloat($('#goal').value);S.set.goal=v>50?v:'';save();rWeight()}
   else if(a==='start')startRun();
   else if(a==='manual')openFinish(true);
@@ -483,9 +532,10 @@ document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   else if(id==='bedGoal'||id==='wakeGoal'){S.set[id]=v;save();rToday()}
   else if(id==='rot'&&v){S.set.rot=v;save();rEat()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tw')$('[data-act=tws]').click();if(e.key==='Enter'&&e.target.id==='wVal')$('[data-act=wsave]').click()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T){lock();tick()}else if(V!==today()&&document.body.dataset.page==='today'){}render()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T){lock();tick()}else if(V!==today()&&document.body.dataset.page==='today'){}render();scSync()}});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1)||'today');
+scSync(true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

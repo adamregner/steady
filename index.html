@@ -377,22 +377,23 @@ function bkRender(){
 }
 
 /* ---------- weekly plan ----------
-   Every Sunday night the PC reads Adam's Google Calendar (Boulder shifts + Mr. Paul days) and plans
-   the week; the home server encrypts it with the same scale code and posts plan.enc.json to
-   steady-sync. It shows at the top of Today. Nothing else gets the plan. */
+   Every morning about 5 AM the PC reads Adam's Google Calendar (Boulder shifts + Mr. Paul days) and plans
+   today + the next 6 days; the home server encrypts it with the same scale code and posts plan.enc.json to
+   steady-sync. It shows at the top of Today. Nothing else gets the plan. Days that drop off the front of
+   a new plan are kept in PL.past (2 weeks) so past days still show their real times. */
 const PL_URL='https://api.github.com/repos/adamregner/steady-sync/contents/plan.enc.json';
 let PL=(()=>{try{return JSON.parse(localStorage.getItem('steady-plan')||'null')}catch(e){return null}})();
 async function plSync(){
   if(!SC.code)return;
   try{const r=await fetch(PL_URL+'?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});
-    if(r.ok){const p=await scUnlock(await r.json(),SC.code);if(p&&Array.isArray(p.days)){PL=p;try{localStorage.setItem('steady-plan',JSON.stringify(p))}catch(e){}}}
+    if(r.ok){const p=await scUnlock(await r.json(),SC.code);if(p&&Array.isArray(p.days)&&p.days.length){const first=p.days[0].date,cut=addDays(today(),-14);p.past=(PL&&Array.isArray(PL.days)?[...(PL.past||[]),...PL.days]:[]).filter(x=>x&&x.date<first&&x.date>=cut);PL=p;try{localStorage.setItem('steady-plan',JSON.stringify(p))}catch(e){}}}
   }catch(e){}
   if(document.body.dataset.page==='today'){rPlan();rSleep()}
 }
 function rPlan(){
   const el=$('#weekPlan');if(!el)return;el.hidden=false;
-  if(!SC.code){el.innerHTML='<h2>This week</h2><p class="small mute">Your weekly plan shows up here every Sunday night. Enter your scale code on the Weight page to turn it on.</p>';return}
-  if(!PL||!PL.days){el.innerHTML='<h2>This week</h2><p class="small mute">Your first weekly plan arrives Sunday night.</p>';return}
+  if(!SC.code){el.innerHTML='<h2>This week</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your scale code on the Weight page to turn it on.</p>';return}
+  if(!PL||!PL.days){el.innerHTML='<h2>This week</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
   const ex=x=>x.run?'Run at '+esc(x.run):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
   const big=x=>x.food?x.food==='big':!!x.breakfast;
@@ -400,8 +401,8 @@ function rPlan(){
   const early=x=>wakeMin(x.date)!==tm(S.set.wakeGoal||'07:00')?' · up '+fm(wakeMin(x.date)):'';
   let h=`<h2>${V===today()?"Today's plan":'Plan for '+nice(V)}</h2>`;
   h+=d?`<div class="pt"><div><span>Work</span><b>${esc(d.work||'Off')}</b></div><div><span>Exercise</span><b>${ex(d)}</b></div><div><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack':'Normal day'}</b></div><div><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
-      :'<p class="small mute">No plan for this day. A new one comes Sunday night.</p>';
-  h+=`<details style="border:0"><summary class="small mute" style="padding:10px 0 4px">Whole week: lunches ${esc(PL.lunches||'')}, cook ${esc(PL.cook||'')}</summary><ul class="list">${PL.days.map(x=>`<li${x.date===V?' style="font-weight:700"':''}><span>${wd(x.date)} <span class="small mute">${esc(x.work||'Off')}</span></span><span class="small" style="text-align:right">${x.run?'Run '+esc(x.run):'Walk + stretch'}${big(x)?' · big food day':''}${early(x)}</span></li>`).join('')}</ul>${PL.note?`<p class="small mute">${esc(PL.note)}</p>`:''}</details>`;
+      :'<p class="small mute">No plan for this day. It updates every morning at 5.</p>';
+  h+=`<details style="border:0"><summary class="small mute" style="padding:10px 0 4px">Next 7 days: lunches ${esc(PL.lunches||'')}, cook ${esc(PL.cook||'')}</summary><ul class="list">${PL.days.map(x=>`<li${x.date===V?' style="font-weight:700"':''}><span>${wd(x.date)} <span class="small mute">${esc(x.work||'Off')}</span></span><span class="small" style="text-align:right">${x.run?'Run '+esc(x.run):'Walk + stretch'}${big(x)?' · big food day':''}${early(x)}</span></li>`).join('')}</ul>${PL.note?`<p class="small mute">${esc(PL.note)}</p>`:''}</details>`;
   el.innerHTML=h;
 }
 
@@ -413,7 +414,7 @@ function rPlan(){
    Times are minutes after midnight; a bed past midnight is > 1440. */
 const tm=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+(m||0)};
 const fm=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60);return `${(h%12)||12}:${pad(m%60)} ${h<12?'AM':'PM'}`};
-const pdOf=d=>PL&&Array.isArray(PL.days)?PL.days.find(x=>x.date===d):null;
+const pdOf=d=>PL&&Array.isArray(PL.days)?(PL.days.find(x=>x.date===d)||(PL.past||[]).find(x=>x.date===d)||null):null;
 function leaveOf(d){
   const p=pdOf(d);if(p)return /^\d{1,2}:\d{2}$/.test(p.leave||'')?p.leave:'';
   if(PL&&PL.nextLeave&&PL.days&&PL.days.length&&d===addDays(PL.days[PL.days.length-1].date,1))return /^\d{1,2}:\d{2}$/.test(PL.nextLeave)?PL.nextLeave:'';

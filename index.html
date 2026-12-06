@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 input,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;padding:0 10px}
 input.w{width:6.5em;text-align:right}
 textarea{width:100%;min-height:90px;padding:10px}
+[hidden]{display:none!important}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-width:64px;border-left:1px solid var(--line)}
@@ -128,10 +129,6 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <li>Can't fall asleep after about 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</li></ul></details></div>
 <div class="card"><h2>Last 4 weeks</h2><p class="small mute">Each day fills in as you check off its 4 things: weigh-in, exercise, food plan, sleep times. Tap a day to see or fix it.</p><div class="cal" id="cal"></div>
 <div class="legend"><span>0</span><i style="background:var(--bg)"></i><i style="background:color-mix(in srgb,var(--green) 25%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 50%,var(--card))"></i><i style="background:color-mix(in srgb,var(--green) 75%,var(--card))"></i><i style="background:var(--green)"></i><span>4 of 4</span></div></div>
-<div class="card"><h2>Backup</h2><p class="small mute">Everything is saved on this phone only. Copy a backup now and then and paste it somewhere safe, like a note or a text to yourself.</p>
-<div class="row"><button data-act="copy">Copy backup</button><button data-act="showrestore">Restore…</button></div>
-<div id="restore" hidden><textarea id="restoreTxt" placeholder="Paste a backup here"></textarea><div class="row" style="margin-top:8px"><button class="pri" data-act="restore">Restore from backup</button></div></div>
-<p class="small" id="bmsg" aria-live="polite"></p></div>
 </section>
 
 <!-- EAT -->
@@ -170,7 +167,10 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <p class="small mute">Every morning, after the bathroom, before you eat or drink. Same scale.</p></div>
 <div class="card"><h2>Scale</h2><p class="small mute" id="scMsg">Your Renpho scale can fill in weigh-ins by itself. Enter your scale code once.</p>
 <div class="row" id="scForm"><input id="scCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-label="Scale code"><button class="pri" data-act="scsave">Connect</button></div>
-<div class="row" id="scOn" hidden><button data-act="scsync">Check now</button><button data-act="scoff">Disconnect</button></div></div>
+<div class="row" id="scOn" hidden><button data-act="scsync">Check now</button><button data-act="scoff">Disconnect</button></div>
+<div id="bkBox" hidden><h2 style="margin-top:18px">Backup</h2><p class="small mute" id="bkMsg" aria-live="polite"></p>
+<div class="row" id="bkOffer" hidden><button class="pri" data-act="bkyes">Restore it</button><button data-act="bkno">Keep what's on this phone</button></div>
+<div class="row" id="bkBtns"><button data-act="bkrestore">Restore from backup</button></div></div></div>
 <div class="card"><h2>How to read it</h2><ul style="padding-left:18px;margin:0" class="small">
 <li>Daily weight jumps 1–3 lbs from water and salt. That's normal, so ignore single days.</li>
 <li>Watch the <b>7-day average</b>. Aim for it to drop about <b>1–2 lbs a week</b>.</li>
@@ -252,7 +252,7 @@ const def=()=>({weights:{},days:{},runs:[],pos:{w:1,r:1},set:{goal:'',rot:'2026-
 let S=def();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});if(S.set.rot<'2026-12-07'&&!S.set.rotSet)S.set.rot='2026-12-07';}}catch(e){}
 if(!S.set.sleepSet){S.set.bedGoal=S.set.bedGoal||'22:45';S.set.wakeGoal=S.set.wakeGoal||'07:00';S.set.sleepSet=true}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}bkSoon()};
 const day=d=>S.days[d]||(S.days[d]={});
 
 /* ---------- scale sync ----------
@@ -295,6 +295,85 @@ function scRender(){
   if(!on){m.textContent=SC.err==='code'?'That code didn\'t work. Check it and try again.':'Your Renpho scale can fill in weigh-ins by itself. Enter your scale code once.';return}
   const t=SC.ok?new Date(SC.ok).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
   m.textContent=SC.err==='net'?'Connected. Couldn\'t reach the scale data just now; it will try again next time you open the app.':SC.ok?`Connected. Weigh-ins fill in by themselves. Last checked ${t}.`:'Connected. Checking…';
+}
+
+/* ---------- automatic backup ----------
+   Everything logged here (S) is locked with the scale code and saved to
+   github.com/adamregner/steady-sync, branch "backup", file backup.enc.json, a few seconds
+   after each change. The GitHub key that allows the save sits in that repo as token.enc.json,
+   locked with the same code, so there is nothing extra to type on the phone. The key can only
+   write to steady-sync. Every save is a git commit, so older backups can always be dug out.
+   The first time a phone connects, it looks for a backup before saving anything, so a new
+   empty phone never writes over a good backup. */
+const GH='https://api.github.com/repos/adamregner/steady-sync/contents/';
+const BK_FILE=GH+'backup.enc.json',BK_REF='backup';
+let bkTimer=0,bkBusy=false,bkKey=null,BK={offer:null,ask:false};
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+async function scLock(obj,code){
+  const c=code.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!bkKey||bkKey.c!==c){
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);
+    bkKey={c,salt,key:await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:310000},base,{name:'AES-GCM',length:256},false,['encrypt'])};
+  }
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},bkKey.key,new TextEncoder().encode(JSON.stringify(obj))));
+  return {v:1,kdf:'PBKDF2-SHA256',rounds:310000,salt:b64(bkKey.salt),iv:b64(iv),ct:b64(ct)};
+}
+async function bkToken(){
+  if(SC.tok)return SC.tok;
+  const r=await fetch(GH+'token.enc.json?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});
+  if(!r.ok)throw new Error('net');
+  SC.tok=(await scUnlock(await r.json(),SC.code)).token;scSave();return SC.tok;
+}
+async function bkRemote(){ // -> {sha, saved, data} or null when there is no backup yet
+  const r=await fetch(BK_FILE+'?ref='+BK_REF+'&t='+Date.now(),{headers:{Authorization:'Bearer '+await bkToken(),Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error(r.status===401?'key':'net');
+  const j=await r.json(),txt=atob(j.content.replace(/\s/g,''));
+  const o=await scUnlock(JSON.parse(txt),SC.code);
+  return {sha:j.sha,saved:o.saved,data:o.data};
+}
+function bkSoon(ms){
+  if(!SC.code)return;
+  if(!SC.bkDirty){SC.bkDirty=true;scSave()}
+  clearTimeout(bkTimer);bkTimer=setTimeout(bkPush,ms==null?5000:ms);
+}
+async function bkPush(){
+  if(!SC.code||bkBusy||BK.offer)return;
+  bkBusy=true;
+  try{
+    if(!SC.bkSeen){ // first time on this phone: is there a backup already?
+      const rem=await bkRemote();
+      if(rem){BK.offer=rem;bkBusy=false;bkRender();return}
+      SC.bkSeen=true;SC.bsha='';
+    }
+    const h={Authorization:'Bearer '+await bkToken(),Accept:'application/vnd.github+json'};
+    const content=btoa(JSON.stringify(await scLock({saved:new Date().toISOString(),data:S},SC.code)));
+    SC.bkDirty=false;
+    const put=sha=>fetch(BK_FILE,{method:'PUT',headers:h,body:JSON.stringify(Object.assign({message:'Backup',branch:BK_REF,content},sha?{sha}:{}))});
+    let r=await put(SC.bsha);
+    if(r.status===409||r.status===422){const rem=await bkRemote();SC.bsha=rem?rem.sha:'';r=await put(SC.bsha)}
+    if(r.status===401||r.status===403){SC.tok='';throw new Error('key')}
+    if(!r.ok)throw new Error('net');
+    SC.bsha=(await r.json()).content.sha;SC.bk=Date.now();SC.bkErr='';
+  }catch(e){SC.bkDirty=true;SC.bkErr=e.message==='key'?'key':'net'}
+  scSave();bkBusy=false;bkRender();
+}
+function bkUse(o){
+  S=Object.assign(def(),o||{});S.set=Object.assign(def().set,(o&&o.set)||{});
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function bkRender(){
+  const m=$('#bkMsg');if(!m)return;
+  const box=$('#bkBox');box.hidden=!SC.code;if(!SC.code)return;
+  const when=t=>{const d=new Date(t);return (d.toDateString()===new Date().toDateString()?'today':d.toLocaleDateString([],{month:'short',day:'numeric'}))+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+  $('#bkOffer').hidden=!BK.offer;$('#bkBtns').hidden=!!BK.offer;
+  if(BK.offer){m.textContent=`Found a backup on GitHub from ${when(BK.offer.saved)}. Bring it onto this phone?`;return}
+  $('[data-act=bkrestore]').textContent=BK.ask?'Tap again to replace this phone\'s data':'Restore from backup';
+  m.textContent=SC.bkErr==='key'?'Backup can\'t save right now: the GitHub key stopped working. Ask Claude to make a new one.'
+    :SC.bkErr==='net'?'Backup will save next time you\'re online.'
+    :SC.bk?`Backs up by itself. Last saved ${when(SC.bk)}.`:'Backs up by itself after each change.';
 }
 
 /* ---------- weekly plan ----------
@@ -584,7 +663,7 @@ function alertBox(m){const n=$('#nextRun');n.insertAdjacentHTML('afterbegin',`<d
 /* ---------- render ---------- */
 function render(){const p=document.body.dataset.page;if(p==='today')rToday();else if(p==='eat')rEat();else if(p==='weight')rWeight();else rRun();
   if(p!=='today')$('#sub').textContent=p==='weight'?(S.weights[today()]?'Weighed in today':'Not weighed in yet today'):PAGES[p][1];
-  scRender()}
+  scRender();bkRender()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -600,8 +679,12 @@ document.addEventListener('click',e=>{
   else if(a==='tws'){const v=parseFloat($('#tw').value);if(v>50&&v<1000){S.weights[V]=Math.round(v*10)/10;save();rToday()}}
   else if(a==='wsave'){const v=parseFloat($('#wVal').value),d=$('#wDate').value;if(d&&v>50&&v<1000){S.weights[d]=Math.round(v*10)/10;$('#wVal').value='';save();rWeight()}}
   else if(a==='wdel'){delete S.weights[b.dataset.d];save();rWeight()}
-  else if(a==='scsave'){const c=$('#scCode').value.trim();if(!c)return;SC={code:c};scSave();scRender();scSync(true).then(()=>{if(SC.err==='code'){SC={err:'code'};scSave()}else $('#scCode').value='';render()})}
+  else if(a==='scsave'){const c=$('#scCode').value.trim();if(!c)return;SC={code:c};scSave();scRender();scSync(true).then(()=>{if(SC.err==='code'){SC={err:'code'};scSave()}else{$('#scCode').value='';bkSoon(0)}render()})}
   else if(a==='scsync')scSync(true);
+  else if(a==='bkyes'){bkUse(BK.offer.data);SC.bsha=BK.offer.sha;SC.bkSeen=true;SC.bkDirty=false;SC.bk=Date.parse(BK.offer.saved)||Date.now();BK.offer=null;scSave();render();scSync(true)}
+  else if(a==='bkno'){SC.bsha=BK.offer.sha;SC.bkSeen=true;BK.offer=null;scSave();bkPush()}
+  else if(a==='bkrestore'){if(!BK.ask){BK.ask=true;bkRender();setTimeout(()=>{BK.ask=false;bkRender()},5000);return}
+    BK.ask=false;$('#bkMsg').textContent='Restoring…';bkRemote().then(rem=>{if(!rem){$('#bkMsg').textContent='No backup on GitHub yet.';return}bkUse(rem.data);SC.bsha=rem.sha;SC.bkSeen=true;SC.bkDirty=false;scSave();render();$('#bkMsg').textContent='Restored.'},e=>{SC.bkErr=e.message==='key'?'key':'net';bkRender()})}
   else if(a==='scoff'){SC={};scSave();render()}
   else if(a==='goalsave'){const v=parseFloat($('#goal').value);S.set.goal=v>50?v:'';save();rWeight()}
   else if(a==='start')startRun();
@@ -616,9 +699,6 @@ document.addEventListener('click',e=>{
   else if(a==='restartweek'){S.pos.r=1;save();rRun()}
   else if(a==='backweek'){S.pos.w=Math.max(1,Math.min(S.pos.w,13)-1);S.pos.r=1;save();rRun()}
   else if(a==='restartplan'){S.pos={w:1,r:1};save();rRun()}
-  else if(a==='copy'){const t=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('#bmsg').textContent='Backup copied. Paste it somewhere safe.',()=>{$('#restore').hidden=false;$('#restoreTxt').value=t;$('#bmsg').textContent='Couldn\'t copy automatically. Select the text in the box and copy it.'})}
-  else if(a==='showrestore'){$('#restore').hidden=!$('#restore').hidden}
-  else if(a==='restore'){try{const o=JSON.parse($('#restoreTxt').value);if(!o||!o.weights||!o.days)throw 0;S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});save();$('#bmsg').textContent='Restored.';$('#restore').hidden=true;render()}catch(x){$('#bmsg').textContent='That doesn\'t look like a Steady backup.'}}
 });
 document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   if(id==='vd'&&v){V=v>today()?today():v;rToday()}
@@ -626,10 +706,11 @@ document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   else if(id==='bedGoal'||id==='wakeGoal'){S.set[id]=v;save();rToday()}
   else if(id==='rot'&&v){S.set.rot=v;S.set.rotSet=true;save();rEat()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tw')$('[data-act=tws]').click();if(e.key==='Enter'&&e.target.id==='wVal')$('[data-act=wsave]').click()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T){lock();tick()}else if(V!==today()&&document.body.dataset.page==='today'){}render();scSync()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(T){lock();tick()}else if(V!==today()&&document.body.dataset.page==='today'){}render();scSync();if(SC.bkDirty||!SC.bkSeen)bkSoon(1000)}else if(SC.bkDirty){clearTimeout(bkTimer);bkPush()}});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1)||'today');
 scSync(true);
+if(SC.code&&(SC.bkDirty||!SC.bkSeen))bkSoon(2000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

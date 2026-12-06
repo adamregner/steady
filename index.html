@@ -394,7 +394,7 @@ function rPlan(){
   if(!SC.code){el.innerHTML='<h2>This week</h2><p class="small mute">Your weekly plan shows up here every Sunday night. Enter your scale code on the Weight page to turn it on.</p>';return}
   if(!PL||!PL.days){el.innerHTML='<h2>This week</h2><p class="small mute">Your first weekly plan arrives Sunday night.</p>';return}
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
-  const ex=x=>x.run?'Run at '+esc(x.run):'Walk + Sage stretch + leg routine';
+  const ex=x=>x.run?'Run at '+esc(x.run):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
   const big=x=>x.food?x.food==='big':!!x.breakfast;
   const bed=x=>'Up '+fm(wakeMin(x.date))+', bed '+fm(bedMin(x.date));
   const early=x=>wakeMin(x.date)!==tm(S.set.wakeGoal||'07:00')?' · up '+fm(wakeMin(x.date)):'';
@@ -434,20 +434,27 @@ function rSleep(){
   const el=$('#sleepCard');if(!el)return;
   const w=wakeMin(V),lv=leaveOf(V),b=bedMin(V),nw=wakeMin(addDays(V,1)),lb=lateBed(V);
   const g=$('#sleepGoal');if(g)g.textContent=` Goal: bed ${fm(bedMin(addDays(V,-1)))}, up ${fm(w)}.`;
-  const row=(t,sub,time)=>`<li><span><b>${t}</b>${sub?`<br><span class="small mute">${sub}</span>`:''}</span><span style="text-align:right;white-space:nowrap">${time}</span></li>`;
-  let h=`<h2>${V===today()?"Today's sleep schedule":'Sleep schedule, '+nice(V)}</h2><ul class="list">`;
-  h+=row('Wake up','Lights on. Your phone can wait.',fm(w));
-  h+=row('Pray and read your Bible','20 minutes, before anything else',fm(w));
-  h+=row('Get ready, breakfast','20 minutes',fm(w+20));
-  h+=lv?row('Leave for work','The trip out counts as your morning light',fm(tm(lv)))
-       :row('Outside within an hour','Your walk. Morning sun sets your body clock','by '+fm(w+60));
-  h+=row('Last caffeine','',fm(b-480));
-  h+=row('Dinner done','','about '+fm(b-165));
-  h+=row('Lights low, screens off','',fm(b-45));
-  h+=row('In bed',lb!=null&&b===lb?'An hour after you get home':`8 hours before tomorrow's ${fm(nw)} wake-up`,fm(b));
-  h+='</ul>';
+  const p=pdOf(V),rows=[],add=(m,t,sub,time)=>rows.push({m,t,sub,time:time||fm(m)});
+  add(w,'Wake up','Lights on. Your phone can wait.');
+  add(w+.1,'Pray and read your Bible','20 minutes, before anything else');
+  add(w+20,'Get ready, breakfast','20 minutes');
+  const trip=p&&/clayton/i.test(p.work||'');
+  if(lv)add(tm(lv),trip?'Leave for the site':'Leave for work','The trip out counts as your morning light');
+  const rt=p&&p.run?/(\d{1,2}):(\d{2})\s*([AP])M/i.exec(p.run):null;
+  if(rt)add((+rt[1]%12+(rt[3].toUpperCase()==='P'?12:0))*60+ +rt[2],'Run','Outside, morning light');
+  else if(p&&/^\d{1,2}:\d{2}$/.test(p.walk||'')){
+    const after=lv&&tm(p.walk)>tm(lv),wk=after?tm(p.walk):Math.max(tm(p.walk),w+40);
+    add(wk,'Walk outside',/mr\.? ?paul/i.test(p.work||'')?'Optional today: work keeps you moving all day':after?'After work. Then stretch with Sage':'Morning sun sets your body clock');
+  }
+  else if(!p&&!lv)add(w+40,'Walk outside','Morning sun sets your body clock');
+  add(b-480,'Last caffeine','');
+  add(b-165,'Dinner done','','about '+fm(b-165));
+  add(b-45,'Lights low, screens off','');
+  add(b,'In bed',lb!=null&&b===lb?(trip?'An hour after you are done for the night':'An hour after you get home'):`8 hours before tomorrow's ${fm(nw)} wake-up`);
+  rows.sort((a,c)=>a.m-c.m);
+  let h=`<h2>${V===today()?"Today's schedule":'Schedule, '+nice(V)}</h2><ul class="list">`+rows.map(r=>`<li><span><b>${r.t}</b>${r.sub?`<br><span class="small mute">${r.sub}</span>`:''}</span><span style="text-align:right;white-space:nowrap">${r.time}</span></li>`).join('')+'</ul>';
   if(nw<360)h+=`<div class="tip"><b>Early start tomorrow.</b> Bed at ${fm(b)} is hard when your body is used to later. Do your best: dinner by ${fm(b-165)}, lights low at ${fm(b-45)}. Still awake after 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</div>`;
-  if(w<360)h+=`<div class="tip"><b>Early day.</b> Tired after work? Nap 20 minutes, before 3 PM.${nw>=360?' Tomorrow is back to normal.':''}</div>`;
+  if(w<360&&!trip)h+=`<div class="tip"><b>Early day.</b> Tired after work? Nap 20 minutes, before 3 PM.${nw>=360?' Tomorrow is back to normal.':''}</div>`;
   if(!pdOf(V)&&!pdOf(addDays(V,1)))h+='<p class="small mute" style="margin:6px 0 0">Normal-day times. When your weekly plan has work on a day, its times change to fit.</p>';
   el.innerHTML=h;
 }

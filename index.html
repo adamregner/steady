@@ -116,16 +116,11 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <div class="dateRow"><button data-act="dprev" aria-label="Previous day">‹</button><input type="date" id="vd" aria-label="Day to view"><button data-act="dnext" aria-label="Next day">›</button></div>
 <div id="checklist"></div>
 </div>
-<div class="card"><h2>Sleep schedule</h2>
-<ul class="list"><li><span><b>Wake up</b><br><span class="small mute">Every day, weekends too (up to 1 hour later is OK)</span></span><span>7:00 AM</span></li>
-<li><span><b>Outside within an hour</b><br><span class="small mute">Your walk. Morning sun sets your body clock</span></span><span>by 8:00</span></li>
-<li><span><b>Last caffeine</b></span><span>2 PM</span></li>
-<li><span><b>Dinner done</b></span><span>about 8 PM</span></li>
-<li><span><b>Lights low, screens dim</b></span><span>10 PM</span></li>
-<li><span><b>In bed</b><br><span class="small mute">About 8 hours of sleep</span></span><span>10:45 PM</span></li></ul>
-<div class="tip"><b>Before a 5 AM shift:</b> bed about 9:45. Tired after? Nap 20 minutes, before 3 PM. Next day, back to 7:00.</div>
-<details style="border:0"><summary class="small mute" style="padding:6px 0">Why this works</summary><ul style="padding-left:18px;margin:0 0 8px" class="small">
-<li><b>Same wake time</b> is the biggest lever. Sleep regularity predicts health as well as, or better than, sleep length.</li>
+<div class="card"><div id="sleepCard"></div>
+<details style="border:0"><summary class="small mute" style="padding:6px 0">How the times are set, and why</summary><ul style="padding-left:18px;margin:0 0 8px" class="small">
+<li><b>Your times follow your work.</b> Wake-up is 40 minutes before you leave (20 to pray and read, 20 to get ready), and never later than 7:00. Bedtime is 8 hours 15 minutes before the next wake-up: 8 hours of sleep plus about 15 minutes to fall asleep.</li>
+<li><b>Prayer and Bible come first</b>, before your phone, so a busy morning can't crowd them out.</li>
+<li><b>Same wake time</b> on normal days is the biggest lever. Sleep regularity predicts health as well as, or better than, sleep length.</li>
 <li><b>Morning outdoor light</b> is 10 to 50 times brighter than indoors. It makes you alert in the morning and sleepy on time at night.</li>
 <li><b>Bright light and screens late</b> push your clock later and hold back melatonin.</li>
 <li><b>Caffeine</b> 6 hours before bed still cut sleep by about an hour in one study, even when people didn't notice.</li>
@@ -313,7 +308,7 @@ async function plSync(){
   try{const r=await fetch(PL_URL+'?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});
     if(r.ok){const p=await scUnlock(await r.json(),SC.code);if(p&&Array.isArray(p.days)){PL=p;try{localStorage.setItem('steady-plan',JSON.stringify(p))}catch(e){}}}
   }catch(e){}
-  if(document.body.dataset.page==='today')rPlan();
+  if(document.body.dataset.page==='today'){rPlan();rSleep()}
 }
 function rPlan(){
   const el=$('#weekPlan');if(!el)return;el.hidden=false;
@@ -322,11 +317,59 @@ function rPlan(){
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
   const ex=x=>x.run?'Run at '+esc(x.run):'Walk + Sage stretch + leg routine';
   const big=x=>x.food?x.food==='big':!!x.breakfast;
-  const bed=x=>x.bed?esc(x.bed):(S.set.bedGoal?fmtT(S.set.bedGoal).toUpperCase():'10:45 PM');
+  const bed=x=>'Up '+fm(wakeMin(x.date))+', bed '+fm(bedMin(x.date));
+  const early=x=>wakeMin(x.date)!==tm(S.set.wakeGoal||'07:00')?' · up '+fm(wakeMin(x.date)):'';
   let h=`<h2>${V===today()?"Today's plan":'Plan for '+nice(V)}</h2>`;
-  h+=d?`<div class="pt"><div><span>Work</span><b>${esc(d.work||'Off')}</b></div><div><span>Exercise</span><b>${ex(d)}</b></div><div><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack':'Normal day'}</b></div><div><span>Bed by</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
+  h+=d?`<div class="pt"><div><span>Work</span><b>${esc(d.work||'Off')}</b></div><div><span>Exercise</span><b>${ex(d)}</b></div><div><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack':'Normal day'}</b></div><div><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
       :'<p class="small mute">No plan for this day. A new one comes Sunday night.</p>';
-  h+=`<details style="border:0"><summary class="small mute" style="padding:10px 0 4px">Whole week: lunches ${esc(PL.lunches||'')}, cook ${esc(PL.cook||'')}</summary><ul class="list">${PL.days.map(x=>`<li${x.date===V?' style="font-weight:700"':''}><span>${wd(x.date)} <span class="small mute">${esc(x.work||'Off')}</span></span><span class="small" style="text-align:right">${x.run?'Run '+esc(x.run):'Walk + stretch'}${big(x)?' · big food day':''}</span></li>`).join('')}</ul>${PL.note?`<p class="small mute">${esc(PL.note)}</p>`:''}</details>`;
+  h+=`<details style="border:0"><summary class="small mute" style="padding:10px 0 4px">Whole week: lunches ${esc(PL.lunches||'')}, cook ${esc(PL.cook||'')}</summary><ul class="list">${PL.days.map(x=>`<li${x.date===V?' style="font-weight:700"':''}><span>${wd(x.date)} <span class="small mute">${esc(x.work||'Off')}</span></span><span class="small" style="text-align:right">${x.run?'Run '+esc(x.run):'Walk + stretch'}${big(x)?' · big food day':''}${early(x)}</span></li>`).join('')}</ul>${PL.note?`<p class="small mute">${esc(PL.note)}</p>`:''}</details>`;
+  el.innerHTML=h;
+}
+
+/* ---------- sleep times ----------
+   Each day's times follow when Adam leaves for work (the weekly plan's "leave", 24h HH:MM):
+   wake = 40 min before leaving (20 prayer + Bible, 20 get ready), never later than his normal
+   wake (7:00), rounded down to 15 min. Bed = 8 h 15 min before the next wake-up. A late work
+   night (plan "home") moves bed to an hour after he's home, and he may sleep in up to 8:00.
+   Times are minutes after midnight; a bed past midnight is > 1440. */
+const tm=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+(m||0)};
+const fm=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60);return `${(h%12)||12}:${pad(m%60)} ${h<12?'AM':'PM'}`};
+const pdOf=d=>PL&&Array.isArray(PL.days)?PL.days.find(x=>x.date===d):null;
+function leaveOf(d){
+  const p=pdOf(d);if(p)return /^\d{1,2}:\d{2}$/.test(p.leave||'')?p.leave:'';
+  if(PL&&PL.nextLeave&&PL.days&&PL.days.length&&d===addDays(PL.days[PL.days.length-1].date,1))return /^\d{1,2}:\d{2}$/.test(PL.nextLeave)?PL.nextLeave:'';
+  return '';
+}
+const homeOf=d=>{const p=pdOf(d);if(!p||!/^\d{1,2}:\d{2}$/.test(p.home||''))return null;let h=tm(p.home);if(h<720)h+=1440;return h};
+const lateBed=d=>{const h=homeOf(d);return h==null?null:Math.ceil((h+60)/15)*15};
+function wakeMin(d){
+  let w=tm(S.set.wakeGoal||'07:00');
+  const lv=leaveOf(d),must=lv?Math.floor((tm(lv)-40)/15)*15:null;
+  if(must!=null)w=Math.min(w,must);
+  const lb=lateBed(addDays(d,-1));
+  if(lb!=null){const sleepIn=Math.min(lb+495-1440,480);if(sleepIn>w)w=must!=null?Math.min(sleepIn,must):sleepIn}
+  return w;
+}
+function bedMin(d){let b=wakeMin(addDays(d,1))+1440-495;const lb=lateBed(d);if(lb!=null)b=Math.max(b,lb);return b}
+function rSleep(){
+  const el=$('#sleepCard');if(!el)return;
+  const w=wakeMin(V),lv=leaveOf(V),b=bedMin(V),nw=wakeMin(addDays(V,1)),lb=lateBed(V);
+  const g=$('#sleepGoal');if(g)g.textContent=` Goal: bed ${fm(bedMin(addDays(V,-1)))}, up ${fm(w)}.`;
+  const row=(t,sub,time)=>`<li><span><b>${t}</b>${sub?`<br><span class="small mute">${sub}</span>`:''}</span><span style="text-align:right;white-space:nowrap">${time}</span></li>`;
+  let h=`<h2>${V===today()?"Today's sleep schedule":'Sleep schedule, '+nice(V)}</h2><ul class="list">`;
+  h+=row('Wake up','Lights on. Your phone can wait.',fm(w));
+  h+=row('Pray and read your Bible','20 minutes, before anything else',fm(w));
+  h+=row('Get ready, breakfast','20 minutes',fm(w+20));
+  h+=lv?row('Leave for work','The trip out counts as your morning light',fm(tm(lv)))
+       :row('Outside within an hour','Your walk. Morning sun sets your body clock','by '+fm(w+60));
+  h+=row('Last caffeine','',fm(b-480));
+  h+=row('Dinner done','','about '+fm(b-165));
+  h+=row('Lights low, screens off','',fm(b-45));
+  h+=row('In bed',lb!=null&&b===lb?'An hour after you get home':`8 hours before tomorrow's ${fm(nw)} wake-up`,fm(b));
+  h+='</ul>';
+  if(nw<360)h+=`<div class="tip"><b>Early start tomorrow.</b> Bed at ${fm(b)} is hard when your body is used to later. Do your best: dinner by ${fm(b-165)}, lights low at ${fm(b-45)}. Still awake after 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</div>`;
+  if(w<360)h+=`<div class="tip"><b>Early day.</b> Tired after work? Nap 20 minutes, before 3 PM.${nw>=360?' Tomorrow is back to normal.':''}</div>`;
+  if(!pdOf(V)&&!pdOf(addDays(V,1)))h+='<p class="small mute" style="margin:6px 0 0">Normal-day times. When your weekly plan has work on a day, its times change to fit.</p>';
   el.innerHTML=h;
 }
 
@@ -435,15 +478,15 @@ function rToday(){
   <div class="item"><button class="tick ${x.stretch?'on':''}" data-act="stretch" aria-label="Stretched today"></button><div><b>Stretch</b><small>With the Sage app, on your walk days</small></div><span></span></div>
   <div class="item"><button class="tick ${x.legs?'on':''}" data-act="legs" aria-label="Lower-leg routine done"></button><div><b>Lower-leg routine</b><small>Calf raises, toe raises, balance. 5 min, 3–4× a week.</small></div><span></span></div>
   <div class="item"><span class="tick ${x.food?'on':''}" aria-hidden="true"></span><div><b>Ate to the plan</b><small>A snack here and there still counts as yes.</small></div><span class="seg">${foods.map(f=>`<button class="${x.food===f?'on':''}" data-act="food" data-v="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</span></div>
-  <div class="item"><span class="tick ${x.bed&&x.wake?'on':''}" aria-hidden="true"></span><div><b>Sleep</b><small>When you went to bed last night and woke up today.${S.set.bedGoal||S.set.wakeGoal?' Goal: '+(S.set.bedGoal?'bed '+fmtT(S.set.bedGoal):'')+(S.set.bedGoal&&S.set.wakeGoal?', ':'')+(S.set.wakeGoal?'up '+fmtT(S.set.wakeGoal):''):''}</small>
+  <div class="item"><span class="tick ${x.bed&&x.wake?'on':''}" aria-hidden="true"></span><div><b>Sleep</b><small>When you went to bed last night and woke up today.<span id="sleepGoal"></span></small>
   <div class="times"><label>Went to bed<input type="time" id="bed" value="${x.bed||''}"></label><label>Woke up<input type="time" id="wake" value="${x.wake||''}"></label></div>
-  <details style="border:0"><summary class="small mute" style="padding:8px 0">Set sleep goals</summary><div class="times"><label>Bedtime goal<input type="time" id="bedGoal" value="${S.set.bedGoal}"></label><label>Wake goal<input type="time" id="wakeGoal" value="${S.set.wakeGoal}"></label></div></details></div><span></span></div>`;
+  <details style="border:0"><summary class="small mute" style="padding:8px 0">Normal wake-up time</summary><div class="times"><label>On days off<input type="time" id="wakeGoal" value="${S.set.wakeGoal}"></label><span class="small mute" style="align-self:end">Work days wake earlier when they need to. Bedtime follows from it.</span></div></details></div><span></span></div>`;
   const t=today(),start=addDays(mondayOf(t),-21);
   let h=['M','T','W','T','F','S','S'].map(d=>`<span class="dh">${d}</span>`).join('');
   for(let i=0;i<28;i++){const d=addDays(start,i),fut=d>t,sc=fut?0:score(d);const bg=sc?`color-mix(in srgb,var(--green) ${sc*25}%,var(--card))`:'var(--bg)';
     h+=`<button style="background:${bg};color:${sc>=3?'#fff':'var(--ink)'}" class="${d===V?'sel':''} ${fut?'fut':''}" data-act="pick" data-d="${d}" ${fut?'disabled':''} aria-label="${nice(d)}, ${sc} of 4">${parse(d).getDate()}</button>`}
   $('#cal').innerHTML=h;
-  rPlan();
+  rPlan();rSleep();
 }
 const fmtT=v=>{const [h,m]=v.split(':').map(Number);return `${(h%12)||12}:${pad(m)} ${h<12?'am':'pm'}`};
 

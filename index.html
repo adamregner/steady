@@ -168,8 +168,8 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <div class="legend"><i style="background:var(--blue);border-radius:50%;width:10px;height:10px;opacity:.45"></i>daily weigh-in <i style="background:var(--blue);height:4px;width:18px;border:0"></i>7-day average <span id="goalKey"></span></div></div>
 <div class="card"><h2>Log a weigh-in</h2><div class="row"><input type="date" id="wDate"><input class="w" id="wVal" inputmode="decimal" placeholder="lbs" aria-label="Weight in pounds"><button class="pri" data-act="wsave">Save</button></div>
 <p class="small mute">Every morning, after the bathroom, before you eat or drink. Same scale.</p></div>
-<div class="card"><h2>Scale</h2><p class="small mute" id="scMsg">Your Renpho scale can fill in weigh-ins by itself. Enter your scale code once.</p>
-<div class="row" id="scForm"><input id="scCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-label="Scale code"><button class="pri" data-act="scsave">Connect</button></div>
+<div class="card" id="codeCard"><h2>Steady code</h2><p class="small mute" id="scMsg">One code unlocks everything: weigh-ins, your daily plan, Garmin and your backup. Enter it once on this phone.</p>
+<div class="row" id="scForm"><input id="scCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-label="Steady code"><button class="pri" data-act="scsave">Connect</button></div>
 <div class="row" id="scOn" hidden><button data-act="scsync">Check now</button><button data-act="scoff">Disconnect</button></div>
 <div id="bkBox" hidden><h2 style="margin-top:18px">Backup</h2><p class="small mute" id="bkMsg" aria-live="polite"></p>
 <div class="row" id="bkOffer" hidden><button class="pri" data-act="bkyes">Restore it</button><button data-act="bkno">Keep what's on this phone</button></div>
@@ -308,12 +308,17 @@ async function scSync(force){
   }catch(e){SC.err=e.message==='code'?'code':'net';scSave()}
   scBusy=false;render();plSync();gmSync();
 }
+const CODE_HOME=[$('#codeCard').parentNode,$('#codeCard').nextSibling];
 function scRender(){
+  // Until the code is in (or a backup is waiting for an answer), the card sits at the top of Today.
+  const cc=$('#codeCard'),need=!SC.code||(typeof BK!=='undefined'&&!!BK.offer);
+  if(need&&cc.parentNode!==$('[data-p=today]'))$('[data-p=today]').prepend(cc);
+  else if(!need&&cc.parentNode!==CODE_HOME[0])CODE_HOME[0].insertBefore(cc,CODE_HOME[1]);
   const m=$('#scMsg');if(!m)return;const on=!!SC.code;
   $('#scForm').hidden=on;$('#scOn').hidden=!on;
-  if(!on){m.textContent=SC.err==='code'?'That code didn\'t work. Check it and try again.':'Your Renpho scale can fill in weigh-ins by itself. Enter your scale code once.';return}
+  if(!on){m.textContent=SC.err==='code'?'That code didn\'t work. Check it and try again.':'One code unlocks everything: weigh-ins, your daily plan, Garmin and your backup. Enter it once on this phone.';return}
   const t=SC.ok?new Date(SC.ok).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
-  m.textContent=SC.err==='net'?'Connected. Couldn\'t reach the scale data just now; it will try again next time you open the app.':SC.ok?`Connected. Weigh-ins fill in by themselves. Last checked ${t}.`:'Connected. Checking…';
+  m.textContent=SC.err==='net'?'Connected. Couldn\'t reach your data just now; it will try again next time you open the app.':SC.ok?`Connected. Weigh-ins, your plan and Garmin fill in by themselves. Last checked ${t}.`:'Connected. Checking…';
 }
 
 /* ---------- automatic backup ----------
@@ -437,7 +442,7 @@ const mins=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math
 const pace=(m,s)=>{if(!m)return'';const p=s/(m/1609.344);return Math.floor(p/60)+':'+pad(Math.round(p%60))+' /mi'};
 function rGarmin(){
   const t=today(),put=(id,h)=>{$(id).innerHTML=h;$(id).hidden=!h};
-  if(!SC.code||!GM){put('#gToday','<h2>Garmin</h2><p class="small mute">'+(SC.code?'Your Garmin data shows up here within the hour.':'Enter your scale code on the Weight page to turn this on.')+'</p>');put('#gBody','');put('#gNext','');put('#gActs','');return}
+  if(!SC.code||!GM){put('#gToday','<h2>Garmin</h2><p class="small mute">'+(SC.code?'Your Garmin data shows up here within the hour.':'Enter your Steady code (top of Today) to turn this on.')+'</p>');put('#gBody','');put('#gNext','');put('#gActs','');return}
   const w=gmRun(t),ran=gmRan(t),rest=gmWk(t).some(x=>x.rest),rd=GM.readiness||{},b=GM.battery||{},sl=GM.sleep,hv=GM.hrv,st=GM.status||{};
   const upd=new Date(GM.updated);
   let h=`<h2>Today</h2>`;
@@ -467,7 +472,7 @@ function rGarmin(){
 
 function rPlan(){
   const el=$('#weekPlan');if(!el)return;
-  if(!SC.code){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your scale code on the Weight page to turn it on.</p>';return}
+  if(!SC.code){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code (top of Today) to turn it on.</p>';return}
   if(!PL||!PL.days){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
   const ex=x=>gmRun(x.date)?esc(gmRun(x.date).name)+(x.run?' at '+esc(x.run):''):gmKnows(x.date)&&x.run?'Walk + Sage stretch + leg routine':x.run?'Run at '+esc(x.run):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
@@ -669,7 +674,7 @@ function rDays(){
   const row=(d,right)=>`<li><button data-act="pick" data-d="${d}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;align-items:center"><span><b>${d===t?'Today':wd(d)}</b>${(pdOf(d)||{}).work?`<br><span class="small mute">${esc(pdOf(d).work)}</span>`:''}</span><span class="small" style="text-align:right">${right} ›</span></button></li>`;
   const exOf=d=>{const p=pdOf(d),g=gmRun(d);return (g?esc(g.name):isRunDay(d)?'Run'+(p&&p.run?' '+esc(p.run):''):'Walk')+(p&&p.food==='big'?' · big food day':'')};
   let h='<h2>Coming up</h2>';
-  if(!SC.code)h+='<p class="small mute">Your plan shows up here, updated every morning at 5. Enter your scale code on the Weight page to turn it on.</p>';
+  if(!SC.code)h+='<p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code (top of Today) to turn it on.</p>';
   else if(!PL||!PL.days)h+='<p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';
   else{const up=PL.days.filter(x=>x.date>=t);h+=`<ul class="list">${up.map(x=>row(x.date,exOf(x.date))).join('')}</ul>${PL.lunches?`<p class="small mute" style="margin:8px 0 0">Lunches this week: ${esc(PL.lunches)}.${PL.cook?' Cook day: '+esc(PL.cook)+'.':''}</p>`:''}${PL.note?`<p class="small mute" style="margin:6px 0 0">${esc(PL.note)}</p>`:''}`}
   $('#daysNext').innerHTML=h;

@@ -15,7 +15,7 @@
 <style>
 /* Look and feel modeled on iOS / the Health app: grouped grey background, white rounded cards,
    colored category labels, big rounded numbers, frosted tab bar. */
-:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#8a8a8e;--line:rgba(60,60,67,.18);--fill:rgba(118,118,128,.12);
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#6c6c70;--line:rgba(60,60,67,.18);--fill:rgba(118,118,128,.12);
 --red:#ff3b30;--pink:#ff2d55;--orange:#ff9500;--green:#34c759;--blue:#007aff;--indigo:#5856d6;--purple:#af52de;--teal:#30b0c7;--gold:#ff9f0a;--acc:var(--blue);--bar:rgba(249,249,249,.88)}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#8d8d93;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);
 --red:#ff453a;--pink:#ff375f;--orange:#ff9f0a;--green:#30d158;--blue:#0a84ff;--indigo:#5e5ce6;--purple:#bf5af2;--teal:#40c8e0;--gold:#ffd60a;--bar:rgba(22,22,24,.85)}}
@@ -36,7 +36,9 @@ section[data-p]{display:none}body[data-page=today] [data-p=today],body[data-page
 .item:first-of-type{border-top:0}
 .item b{display:block;font-weight:600}.item small{color:var(--mute);font-size:15px;display:block}
 #twMsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tick{width:26px;height:26px;border-radius:50%;border:1.5px solid #c7c7cc;display:grid;place-items:center;background:none;padding:0;cursor:pointer;min-height:0}
+.tick{width:26px;height:26px;border-radius:50%;border:1.5px solid #c7c7cc;display:grid;place-items:center;background:none;padding:0;cursor:pointer;min-height:0;position:relative}
+.tick::before{content:"";position:absolute;inset:-9px;border-radius:50%}
+[data-act].item,.row[data-act]{cursor:pointer}
 .tick.on{background:var(--green);border-color:var(--green)}
 .tick.on::after{content:"";width:10px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
 button,.btn{font:inherit;font-size:17px;font-weight:600;border-radius:10px;border:0;background:var(--fill);color:var(--blue);min-height:44px;padding:0 16px;cursor:pointer}
@@ -69,21 +71,22 @@ textarea{width:100%;min-height:90px;padding:10px}
 .list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--line);font-variant-numeric:tabular-nums}
 .list li:first-child{border-top:0}
 .list li>span:first-child{flex:1 1 0}.list li>span:last-child:not(:first-child){flex:none}
-.x{min-height:32px;min-width:32px;padding:0;color:var(--mute);background:none}
+.x{min-height:44px;min-width:44px;margin:-6px 0;padding:0;color:var(--mute);background:none}
 .arm{color:#fff!important;background:var(--red)!important;padding:0 10px!important;font-size:15px}
+a{color:var(--blue)}a[target]{display:inline-flex;align-items:center;min-height:44px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:6px 4px;border-bottom:.5px solid var(--line)}
 td{padding:6px 4px;border-bottom:.5px solid var(--line);vertical-align:top}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 details{border-top:.5px solid var(--line)}
 details:first-of-type{border-top:0}
-summary{cursor:pointer;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+summary{cursor:pointer;padding:12px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";flex:none;width:7px;height:7px;border:solid #c4c4c7;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px;transition:transform .2s}
 details[open]>summary::after{transform:rotate(135deg)}
 summary b{font-size:17px;font-weight:600}
-summary span{font-size:15px;color:var(--mute);white-space:nowrap;margin-left:auto}
-@media(max-width:380px){summary span{white-space:normal;text-align:right;font-size:13px}}
+summary span{font-size:15px;color:var(--mute);white-space:nowrap;margin-left:auto;min-width:max-content}
+@media(max-width:380px){summary span{white-space:normal;text-align:right;font-size:13px;min-width:min-content}}
 details ol{padding-left:20px;margin:6px 0}details ol li{margin-bottom:6px}
 .tip{padding:10px 12px;margin:10px 0;font-size:15px;background:color-mix(in srgb,var(--green) 13%,transparent);border-radius:10px}
 .warn{background:color-mix(in srgb,var(--red) 13%,transparent)}
@@ -105,7 +108,7 @@ details ol{padding-left:20px;margin:6px 0}details ol li{margin-bottom:6px}
 .tiles .s{font-size:13px;color:var(--mute);margin-top:4px}
 .sect{font-size:22px;font-weight:700;margin:22px 4px 0}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:2px 2px calc(2px + env(safe-area-inset-bottom));z-index:5}
-nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:10px;font-weight:500;color:#999;min-height:50px;padding:5px 0 2px;border-radius:0}
+nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:10px;font-weight:500;color:var(--mute);min-height:50px;padding:5px 0 2px;border-radius:0}
 nav.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current=page]{color:var(--blue)}
 nav.tabs button[aria-current=page] svg{stroke-width:2.3}
@@ -120,7 +123,7 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 .tbtns button,#finish button{background:rgba(255,255,255,.2);color:#fff;min-height:56px}
 #finish{background:#1c1c1e;justify-content:flex-start;gap:14px;overflow:auto}
 #finish h2{font-size:30px;margin:0}
-.pain{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pain{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
 .pain button.on{background:#fff;color:#000}
 @media(max-width:380px){.stats b{font-size:19px}.seg button{min-width:50px}.tiles .v{font-size:24px}}
 </style>
@@ -172,8 +175,9 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <li><b>The scale is your feedback.</b> If your 7-day average hasn't moved in 2–3 weeks, write down everything you eat for one week to find the extra, then go back to the plan.</li>
 <li><b>One new recipe a week</b> if you feel like it. If it's good, it joins the rotation.</li>
 </ul></div>
-<div class="card"><h2>Lunches: batch cook, 4 each</h2><p class="small mute">Cook both of this week's pots on one day and split each into 4 containers (8 lunches for 7 days). Fridge 4, freeze the rest, move a frozen one to the fridge the night before.</p><div id="lunches"></div></div>
-<div class="card"><h2>Dinners: cook fresh</h2><p class="small mute">5 dinners for about 6 nights (Sunday is dinner with Dad). Make one twice, or use a night for your weekly new recipe. Numbers are for the dish. <b>Add a side every night</b> unless it says it's a complete meal; the tip under each says what to add.</p><div id="dinners"></div></div>
+<div class="card"><h2>Cook day: one day, 5 days of food</h2><p class="small mute" style="margin:0">You cook 5 days of lunches and dinners on one day. Sunday you eat out, and one day is Mom's cooking. Keep the first 3 days in the fridge and freeze days 4 and 5. Move a frozen meal to the fridge the night before.</p></div>
+<div class="card"><h2>Lunches: 5 a week</h2><p class="small mute">Make both of this week's pots and split each into 4 containers. That's 8 lunches: 5 for this week, plus 3 extra to freeze for later. Once you have 5 extra saved up, skip cooking lunches one week and eat those.</p><div id="lunches"></div></div>
+<div class="card"><h2>Dinners: 5 a week</h2><p class="small mute">Cook them on your cook day too. Each recipe says how many servings it makes. Pick dishes that add up to 5, like the Taco Rice Bowl (3) and the Cod Piperade (2), and switch them up each week. <b>Add a side every night</b> unless it says it's a complete meal; the tip under each says what to add.</p><div id="dinners"></div></div>
 <div class="card"><h2>Breakfasts (every day)</h2><p class="small mute">Each is about 320–410 calories with 23g+ protein. On Mr. Paul days, have two (like a burrito and a yogurt bowl).</p><div id="breakfasts"></div></div>
 <div class="card"><h2>Sides for the braises</h2><table><thead><tr><th>Side</th><th>Amount</th><th class="n">Cal</th><th class="n">Cost</th></tr></thead><tbody id="sides"></tbody></table></div>
 <p class="small mute" style="padding:0 6px">Prices are estimates based on typical regular Kroger prices; store brands and sales run cheaper. Calories use USDA values for raw ingredients, with wine counted in full even though some cooks off.</p>
@@ -207,17 +211,16 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <section data-p="run">
 <div class="card" id="nextRun"></div>
 <div class="card"><h2>Your week</h2>
-<ul class="list"><li><span><b>3 run days</b><br><span class="small mute">Never two in a row, like Mon, Wed, Fri</span></span></li>
-<li><span><b>Walk on the other days</b><br><span class="small mute">Plus a Sage stretch and the lower-leg routine. One or the other each day, never both.</span></span></li></ul>
-<div class="row" style="margin-top:10px"><button class="tick" id="legTick" data-act="leg" aria-label="Stretched today"></button><span>Stretched today</span></div>
+<ul class="list"><li><span><b>Run on Garmin Coach's days</b><br><span class="small mute">The Garmin tab shows them. No Coach plan? Then 3 runs a week, never two in a row.</span></span></li>
+<li><span><b>Walk on the other days</b><br><span class="small mute">Plus a Sage stretch and the lower-leg routine. Each day is a run day or a walk day.</span></span></li></ul>
+<div class="row" data-act="leg" style="margin-top:10px"><button class="tick" id="legTick" data-act="leg" aria-label="Stretched today"></button><span>Stretched today</span></div>
 </div>
-<div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes on your walk days (3–4 a week). Strengthening is what the research shows protects shins and ankles. Body weight only.</p>
+<div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes on your walk days. Strengthening is what the research shows protects shins and ankles. Body weight only.</p>
 <ul class="list"><li><span><b>Calf raises</b><br><span class="small mute">Up on your toes, lower slowly over 3 seconds</span></span><span>2 × 15</span></li>
 <li><span><b>Toe raises</b><br><span class="small mute">Back against a wall, lift your toes toward your shins</span></span><span>2 × 15</span></li>
 <li><span><b>Single-leg balance</b><br><span class="small mute">Later, try it with your eyes closed</span></span><span>3 × 30 s each</span></li></ul>
-<div class="row" style="margin-top:10px"><button class="tick" id="legsTick" data-act="legs2" aria-label="Lower-leg routine done today"></button><span>Done today</span></div></div>
+<div class="row" data-act="legs2" style="margin-top:10px"><button class="tick" id="legsTick" data-act="legs2" aria-label="Lower-leg routine done today"></button><span>Done today</span></div></div>
 <div class="card"><h2>Rules that keep your shins safe</h2><ul style="padding-left:18px;margin:0" class="small">
-<li><b>Never run two days in a row.</b> 3 runs a week; walk on the other days.</li>
 <li><b>Slow enough to talk</b> in full sentences.</li>
 <li><b>Short, quick steps</b> with your feet landing under you, not out in front.</li>
 <li><b>Softer ground</b> (track, trail, treadmill) when you can.</li>
@@ -225,10 +228,9 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <div class="tip warn"><b>Stop and see a doctor</b> if the pain is in one small spot on the bone that hurts when you press it, or it hurts while resting or at night. That can be a stress fracture.</div></div>
 <div class="card"><h2>The 12-week plan</h2><p class="small mute">Each run starts with a 5-minute warm-up walk and ends with a 5-minute cool-down walk.</p><table class="plan"><thead><tr><th>Week</th><th>Workout</th><th>Done</th></tr></thead><tbody id="plan"></tbody></table>
 <div class="row" style="margin-top:10px"><button data-act="restartweek">Restart this week</button><button data-act="backweek">Go back a week</button></div></div>
-<div class="card"><h2>Shoes</h2><ul class="list">
-<li><span><b>ASICS GEL-Contend</b> at Academy<br><span class="small mute">Cushioned, good for beginners. About $55–70.</span></span></li>
-<li><span><b>Brooks Ghost 17</b> at Academy<br><span class="small mute">A step up in cushioning. About $120 on sale, $150 regular.</span></span></li></ul>
-<p class="small mute">Try them on in the store and jog a few steps. The research says the pair that feels most comfortable is the best pick. Replace them every 300–500 miles.</p></div>
+<div class="card"><h2>Shoes</h2>
+<p class="small" style="margin:0">Run in a cushioned running shoe. Try pairs on in the store and jog a few steps. The research says the pair that feels most comfortable is the best pick for you.</p>
+<p class="small mute" style="margin:8px 0 0">Replace them every 300–500 miles.</p></div>
 <div class="card"><h2>Run log</h2><ul class="list" id="runLog"></ul></div>
 </section>
 
@@ -454,7 +456,7 @@ function bkRender(){
   $('#bkOffer').hidden=!BK.offer;$('#bkBtns').hidden=!!BK.offer;
   if(BK.offer){m.textContent=`Found a backup on GitHub from ${when(BK.offer.saved)}. Bring it onto this phone?`;return}
   $('[data-act=bkrestore]').textContent=BK.ask?'Tap again to replace this phone\'s data':'Restore from backup';
-  m.textContent=SC.bkErr==='key'?'Backup can\'t save right now: the GitHub key stopped working. Ask Claude to make a new one.'
+  m.textContent=SC.bkErr==='key'?'Backup can\'t save right now: its key stopped working. Ask Claude to make a new one.'
     :SC.bkErr==='net'?'Backup will save next time you\'re online.'
     :SC.bk?`Backs up by itself. Last saved ${when(SC.bk)}.`:'Backs up by itself after each change.';
 }
@@ -518,7 +520,7 @@ function rGarmin(){
 
 function rPlan(){
   const el=$('#weekPlan');if(!el)return;
-  if(!SC.code){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code (top of Today) to turn it on.</p>';return}
+  if(!SC.code){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code in the box above to turn it on.</p>';return}
   if(!PL||!PL.days){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
   const ex=x=>gmRun(x.date)?esc(gmRun(x.date).name)+(x.run?' at '+esc(x.run):''):gmKnows(x.date)&&x.run?'Walk + Sage stretch + leg routine':x.run?'Run at '+esc(x.run):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
@@ -561,7 +563,7 @@ function rSleep(){
   const w=wakeMin(V),lv=leaveOf(V),b=bedMin(V),nw=wakeMin(addDays(V,1)),lb=lateBed(V);
   const p=pdOf(V),rows=[],add=(m,t,sub,time)=>rows.push({m,t,sub,time:time||fm(m)});
   add(w,'Wake up','Lights on. Your phone can wait.');
-  add(w+.1,'Pray and read your Bible','20 minutes, before anything else. Outside or by your light for morning light');
+  add(w+.1,'Pray and read your Bible','20 minutes, before anything else, outside or by your bright light');
   add(w+20,'Get ready, breakfast','20 minutes');
   const trip=p&&/clayton/i.test(p.work||'');
   if(lv)add(tm(lv),trip?'Leave for the site':(!p||/^off$/i.test(p.work||'Off'))?'Leave the house':'Leave for work',tm(lv)<600?'The trip out counts as your morning light':'');
@@ -628,7 +630,7 @@ const DINNER=[
 {id:'tacobowl',name:'Ground Beef Taco Rice Bowl',n:3,u:'servings',u1:'serving',taste:'Seasoned lean ground beef over rice with black beans, corn, lettuce, salsa, cheddar and a Greek yogurt "sour cream." Your red meat night.',
 ings:[['93% lean ground beef','1 lb',690,95,6.99],['Olive oil','1 tsp',40,0,.08],['Chili powder, cumin, garlic powder, oregano, smoked paprika','1 tbsp, 1 tsp, ½ tsp each',25,0,.30],['Yellow onion, diced','½',22,0,.40],['Black beans, rinsed','1 can (15 oz)',330,21,.99],['Rice','½ cup dry (1½ cups cooked)',310,6,.30],['Frozen corn','1 cup',125,4,.50],['Salsa','½ cup',40,2,.60],['Shredded lettuce','3 cups',24,1,1.00],['Shredded cheddar','¼ cup',113,7,.37],['Plain Greek yogurt (sour cream swap)','3 tbsp',33,6,.31],['Lime','1',10,0,.40]],
 steps:['Cook the rice.','Brown the beef with the onion in the oil over medium-high, 6–8 min, breaking it up. Drain any fat.','Add the spices and a pinch of salt for 1 min, then ⅓ cup water. Simmer 3 min until saucy.','Warm the beans and corn in a small pot or the microwave, with a squeeze of lime.','Build each bowl: ½ cup rice, a third of the beef, beans and corn, lettuce, salsa, a little cheese, a spoon of Greek yogurt and a lime wedge.'],
-tip:'Makes 3, so the extra is a bonus lunch. 90% lean beef is cheaper and adds about 30 cal a serving. A complete meal, no side needed.'},
+tip:'Makes 3 dinners. 90% lean beef is cheaper and adds about 30 cal a serving. A complete meal, no side needed.'},
 {id:'poivre',name:'Chicken au Poivre',n:2,u:'servings',u1:'serving',link:'https://chefjeanpierre.com/recipes/chicken-au-poivre/',taste:'Cracked-pepper crust and a creamy pepper pan sauce, like a steakhouse. Chef Jean-Pierre\'s recipe, made lighter.',
 ings:[['Boneless skinless chicken breast','12 oz',408,77,2.62],['Black peppercorns, cracked','2 tsp',10,0,.20],['Olive oil','1 tbsp',119,0,.25],['Onion, minced fine','¼',11,0,.20],['Chicken stock','1 cup',15,1,.62],['Heavy cream','2 tbsp',102,1,.21],['Dijon mustard','1 tsp',5,0,.05],['Butter','1 tbsp',102,0,.16]],
 steps:['Pound the breasts to an even ¾ inch. Salt them and press the cracked pepper into both sides.','Sear in the oil over medium-high 5–6 min per side until 160°F. Rest on a plate.','Lower to medium. Cook the onion 1 min, add the stock and scrape the pan. Boil until reduced by half, about 4 min.','Stir in the cream and Dijon and simmer 1 min. Off the heat, swirl in the butter and pour it over the chicken.'],
@@ -636,7 +638,7 @@ tip:'Great with sautéed spinach and potatoes (about +170 cal).'},
 {id:'pork',name:'Roast Pork Tenderloin',n:3,u:'servings',u1:'serving',link:'https://chefjeanpierre.com/recipes/pork-tenderloin-recipe/',taste:'Herb-crusted pork with a white wine and Dijon pan sauce and garlic spinach. Based on Chef Jean-Pierre\'s roast.',
 ings:[['Pork tenderloin','1¼ lb (1 whole)',680,119,4.99],['Olive oil','1 tbsp',119,0,.25],['Garlic + dried thyme or rosemary','2 cloves, 1 tsp',6,0,.25],['Dry white wine','½ cup',98,0,1.33],['Chicken stock','¾ cup',11,1,.47],['Dijon mustard','1 tbsp',15,1,.15],['Cornstarch','1 tsp',10,0,.02],['Butter','1 tbsp',102,0,.16],['Fresh spinach','10 oz bag',65,8,2.49],['Olive oil, for the spinach','1 tsp',40,0,.08]],
 steps:['Optional, for extra juiciness: brine the pork 30–60 min in 4 cups water with 2 tbsp salt and 1 tbsp brown sugar. Pat dry.','Heat the oven to 400°F. Season the pork with salt, pepper, garlic and herbs. Sear in the oil in an oven-safe skillet, 2 min per side.','Roast 12–18 min until 145°F in the thickest part. Rest 5 min.','In the same skillet (the handle is hot): add the wine, scrape, and reduce by half. Add the stock and Dijon, thicken with the cornstarch stirred into a little water, then swirl in the butter off the heat.','Sauté the spinach in the teaspoon of oil 2 min until wilted. Slice the pork and serve with the sauce.'],
-tip:'Makes 3, so the extra is a bonus lunch. Add ¾ cup rice or potatoes (+130–155 cal).'},
+tip:'Makes 3 dinners. Add ¾ cup rice or potatoes (+130–155 cal).'},
 {id:'cod',name:'Cod Piperade',n:2,u:'servings',u1:'serving',link:'https://chefjeanpierre.com/fish-recipes/how-to-cook-cod/',taste:'Seared cod on smoky Basque peppers, onions and tomato. Chef Jean-Pierre\'s recipe with a 20-minute shortcut.',
 ings:[['Frozen cod fillets','12 oz',279,61,5.24],['Olive oil','1 tbsp + 1 tsp',159,0,.33],['Bell peppers (1 red, 1 green), sliced','2',60,2,2.08],['Yellow onion, sliced','1 medium',44,1,.80],['Garlic, minced','2 cloves',6,0,.15],['Diced tomatoes','1 can (14.5 oz)',80,4,.99],['Dry white wine','¼ cup',49,0,.67],['Smoked paprika + red pepper flakes','1 tsp + pinch',6,0,.15]],
 steps:['Thaw the cod overnight in the fridge, or 30 min in a sealed bag in cold water. Pat very dry.','Cook the peppers and onion in the tablespoon of oil over medium 12–15 min until soft and sweet. Add the garlic, paprika and pepper flakes for 1 min.','Add the wine for 1 min, then the tomatoes. Simmer 8–10 min until thick.','Season the cod with salt, pepper and a little paprika. Sear in the teaspoon of oil in a nonstick pan 3–4 min per side until it flakes.','Spoon the piperade onto plates and set the cod on top.'],
@@ -662,8 +664,8 @@ const totalMin=p=>Math.round(segsFor(p).reduce((t,x)=>t+x.s,0)/60);
 /* ---------- view state ---------- */
 let V=today(),VT=today(),wBad=false;
 // The line under "Weigh in" always has text, so saving a weight never shifts the list under Adam's finger.
-const wNote=d=>S.weights[d]==null?'Scale fills it in':SC.days&&SC.days[d]?'From your scale':'Saved';
-const PAGES={today:['Today',''],days:['Days','Tap a day to open it'],garmin:['Garmin','Coach plan, recovery and sleep from your watch'],eat:['Eat','French lunches, fresh dinners, no counting'],weight:['Weight',''],run:['Run','Run/walk, built to protect your shins']};
+const wNote=d=>S.weights[d]==null?(SC.code?'Scale fills it in':'Type your weight'):SC.days&&SC.days[d]?'From your scale':'Saved';
+const PAGES={today:['Today',''],days:['Days','Tap a day to open it'],garmin:['Garmin','Coach plan, recovery and sleep from your watch'],eat:['Eat','Cook once a week, no counting'],weight:['Weight',''],run:['Run','Run/walk, built to protect your shins']};
 function go(p){if(p==='week')p='days';if(!PAGES[p])p='today';document.body.dataset.page=p;document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.go===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#ttl').textContent=PAGES[p][0];render();window.scrollTo(0,0)}
 
 /* ---------- helpers ---------- */
@@ -671,7 +673,7 @@ const avg7=d=>{const v=[];for(let i=0;i<7;i++){const x=S.weights[addDays(d,-i)];
 const runOn=d=>S.runs.find(r=>r.date===d);
 const rotWeek=d=>{const n=Math.floor(daysBetween(S.set.rot,d)/7);return((n%3)+3)%3};
 /* Each day is EITHER a run day or a walk day: a logged run wins, then the 5 AM plan; with no plan it's a walk day.
-   The lower-leg routine goes on walk days only (3–4 a week). */
+   The lower-leg routine goes on walk days only. */
 const isRunDay=d=>{if(runOn(d)||gmRan(d)||gmRun(d))return true;if(gmKnows(d))return false;const p=pdOf(d);return!!(p&&p.run)};
 const runDone=d=>!!(runOn(d)||gmRan(d));
 const checks=d=>{const x=S.days[d]||{},rd=isRunDay(d),c=[!!S.weights[d],rd?runDone(d):!!x.walk,!!x.stretch,!!x.food&&x.food!=='no',!!(x.wake&&x.night)];if(!rd)c.push(!!x.legs);return{done:c.filter(Boolean).length,total:c.length}};
@@ -700,15 +702,15 @@ function rToday(){
     ex=`<div class="item">${tk(!!r)}<div><b>Run</b><small>${sub}</small></div>${!r&&isT&&S.pos.w<=12?'<button data-go="run">Go</button>':'<span></span>'}</div>`;
   }else{
     const wt=p&&/^\d{1,2}:\d{2}$/.test(p.walk||'')?fm(tm(p.walk))+'. ':'';
-    ex=`<div class="item">${tk(!!x.walk,'walk','Walked today')}<div><b>Walk</b><small>${wt}${p&&/mr\.? ?paul/i.test(p.work||'')?'Optional: work keeps you moving.':'Easy pace, any time today.'}</small></div><span></span></div>`;
+    ex=`<div class="item" data-act="walk">${tk(!!x.walk,'walk','Walked today')}<div><b>Walk</b><small>${wt}${p&&/mr\.? ?paul/i.test(p.work||'')?'Optional: work keeps you moving.':'Easy pace, any time today.'}</small></div><span></span></div>`;
   }
   const wasOpen=!!($('#checklist details')||{}).open;
   $('#checklist').innerHTML=`
   <div class="item">${tk(!!w,'','','twTick')}<div><b>Weigh in</b><small id="twMsg">${wBad?'Pounds, like 189.6':wNote(V)}</small></div><input class="w" id="tw" inputmode="decimal" placeholder="lbs" value="${w??''}" aria-label="Weight in pounds"></div>
   ${ex}
-  <div class="item">${tk(!!x.stretch,'stretch','Stretched today')}<div><b>Stretch</b><small>With the Sage app</small></div><span></span></div>
-  ${rd?'':`<div class="item">${tk(!!x.legs,'legs','Lower-leg routine done')}<div><b>Lower-leg routine</b><small>Calf raises, toe raises, balance. 5 minutes.</small></div><span></span></div>`}
-  <div class="item">${tk(!!x.food&&x.food!=='no','food','Ate to the plan')}<div><b>Ate to the plan</b><small>A snack here and there still counts.</small></div><span></span></div>
+  <div class="item" data-act="stretch">${tk(!!x.stretch,'stretch','Stretched today')}<div><b>Stretch</b><small>With the Sage app</small></div><span></span></div>
+  ${rd?'':`<div class="item" data-act="legs">${tk(!!x.legs,'legs','Lower-leg routine done')}<div><b>Lower-leg routine</b><small>Calf raises, toe raises, balance. 5 minutes.</small></div><span></span></div>`}
+  <div class="item" data-act="food">${tk(!!x.food&&x.food!=='no','food','Ate to the plan')}<div><b>Ate to the plan</b><small>A snack here and there still counts.</small></div><span></span></div>
   <div class="item">${tk(!!(x.wake&&x.night),'','','slTick')}<div><b>Sleep</b><small>Goal: up ${fm(wakeMin(V))}, bed ${fm(bedMin(V))}.</small>
   <div class="times"><label>Woke up${isT?' this morning':''}<input type="time" id="wake" value="${x.wake||''}"></label><label>Went to bed${isT?' tonight':''}<input type="time" id="night" value="${x.night||''}"></label></div>
   <details style="border:0"${wasOpen?' open':''}><summary class="small mute" style="padding:8px 0">Normal wake-up time</summary><div class="times"><label>On days off<input type="time" id="wakeGoal" value="${S.set.wakeGoal}"></label><span class="small mute" style="align-self:end">Work days wake earlier when they need to. Bedtime follows from it.</span></div></details></div><span></span></div>`;
@@ -721,7 +723,7 @@ function rToday(){
 let PASTN=14;
 function rDays(){
   const t=today(),wd=d=>nice(d);
-  const row=(d,right)=>`<li><button data-act="pick" data-d="${d}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;align-items:center"><span><b>${d===t?'Today':wd(d)}</b>${(pdOf(d)||{}).work?`<br><span class="small mute">${esc(pdOf(d).work)}</span>`:''}</span><span class="small mute" style="text-align:right">${right} <span style="color:#c4c4c7;font-size:20px;vertical-align:-2px">›</span></span></button></li>`;
+  const row=(d,right)=>`<li style="padding:4px 0"><button data-act="pick" data-d="${d}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center"><span><b>${d===t?'Today':wd(d)}</b>${(pdOf(d)||{}).work?`<br><span class="small mute">${esc(pdOf(d).work)}</span>`:''}</span><span class="small mute" style="text-align:right">${right} <span style="color:#c4c4c7;font-size:20px;vertical-align:-2px">›</span></span></button></li>`;
   const exOf=d=>{const p=pdOf(d),g=gmRun(d);return (g?esc(g.name):isRunDay(d)?'Run'+(p&&p.run?' '+esc(p.run):''):'Walk')+(p&&p.food==='big'?' · big food day':'')};
   let h='<h2>Coming up</h2>';
   if(!SC.code)h+='<p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code (top of Today) to turn it on.</p>';
@@ -741,7 +743,7 @@ function rEat(){
   rEat.k=wk+'|'+S.set.rot;
   $('#thisWeek').innerHTML=`<h2>This week's lunches <span class="pill">Rotation week ${wk+1} of 3</span></h2>
   <ul class="list">${two.map(l=>`<li><span><b>${l.name}</b><br><span class="small mute">${Math.round(l.k/l.n)} cal${l.side?' + side':''} · ${Math.round(l.p/l.n)}g protein · ${money(l.c/l.n)}</span></span></li>`).join('')}</ul>
-  <p class="small mute">Groceries for both batches: about ${money(two.reduce((t,l)=>t+l.c,0))} for 8 lunches (plus pantry staples).</p>
+  <p class="small mute">Groceries for both pots: about ${money(two.reduce((t,l)=>t+l.c,0))} for 8 lunches: 5 this week, 3 to freeze for later (plus pantry staples).</p>
   <details style="border:0"><summary class="small mute" style="padding:6px 0">Change which week the rotation started</summary><div class="row"><label class="small mute">Week 1 started on <input type="date" id="rot" value="${S.set.rot}"></label></div></details>`;
   if($('#lunches').innerHTML)return;
   $('#lunches').innerHTML=LUNCH.map(recipeHTML).join('');
@@ -784,13 +786,22 @@ const wRO=new ResizeObserver(()=>{if(document.body.dataset.page==='weight')drawW
 
 /* ---------- RUN ---------- */
 function rRun(){
-  const p=curPlan(),done=S.pos.w>12,ry=runOn(addDays(today(),-1)),rt=runOn(today());
-  const gmNote=GM&&GM.plan?`<div class="tip">You're following <b>${esc(GM.plan.name)}</b> on Garmin Coach now. Your watch guides each run and the Garmin tab shows the plan. This 12-week plan is only a backup.</div>`:'';
-  $('#nextRun').innerHTML=gmNote+(done?`<h2>Plan finished</h2><p>You can run 30 minutes without stopping. Keep it at 3 runs a week, never two days in a row.</p><button data-act="restartplan">Start the plan over</button>`:
-  `<span class="pill">Week ${S.pos.w} of 12 · Run ${S.pos.r} of 3</span><h2 style="margin-top:8px;font-size:24px">${desc(p)}</h2>
+  const p=curPlan(),done=S.pos.w>12,t=today(),y=addDays(t,-1);
+  /* Garmin Coach decides the run days. While its plan is running, the old "never two days in a row" advice
+     never argues with it: a Coach run today is just shown, and the hard warning only appears without Coach. */
+  const coach=!!(GM&&GM.plan&&t>=GM.plan.start&&t<=GM.plan.end),cw=gmRun(t);
+  const nx=coach?(GM.workouts||[]).filter(w=>w.date>t&&!w.rest&&/run/i.test(w.sport||'run')).sort((a,b)=>a.date<b.date?-1:1)[0]:null;
+  const note=runDone(t)?(coach?`<div class="tip">You already ran today.${nx?` Garmin Coach's next run: ${nice(nx.date)}.`:''}</div>`:'<div class="tip">You already ran today. Walk tomorrow; your next run is the day after.</div>')
+    :cw?`<div class="tip">Garmin Coach has a run for you today: <b>${esc(cw.name)}</b>. Start it on your watch.</div>`
+    :coach&&gmKnows(t)?'<div class="tip">No Garmin Coach run today. Walk and stretch instead.</div>'
+    :runDone(y)?(coach?'<div class="tip">You ran yesterday. Walk today unless Garmin Coach adds a run for today.</div>':'<div class="tip warn">You ran yesterday. Walk today and run tomorrow so your shins can recover.</div>'):'';
+  const pn=GM&&GM.plan?String(GM.plan.name||'').replace(/\s*plan\s*$/i,''):'';
+  const gmNote=GM&&GM.plan?`<div class="tip">You're following ${pn?`your <b>${esc(pn)}</b> plan`:'a plan'} on Garmin Coach now. Your watch guides each run and the Garmin tab shows the plan. This 12-week plan is only a backup.</div>`:'';
+  $('#nextRun').innerHTML=gmNote+(done?`<h2>Plan finished</h2><p>You can run 30 minutes without stopping. ${coach?'Garmin Coach picks your run days.':'Keep it at 3 runs a week, never two days in a row.'}</p>${note}<button data-act="restartplan">Start the plan over</button>`:
+  `<span class="pill">${coach?'Backup plan · ':''}Week ${S.pos.w} of 12 · Run ${S.pos.r} of 3</span><h2 style="margin-top:8px;font-size:24px">${desc(p)}</h2>
   <p class="small mute" style="margin-top:-4px">About ${totalMin(p)} minutes with the 5-minute warm-up and cool-down walks.</p>
-  ${rt?'<div class="tip">You already ran today. Walk tomorrow; your next run is the day after.</div>':ry?'<div class="tip warn">You ran yesterday. Walk today and run tomorrow so your shins can recover.</div>':''}
-  <div class="row"><button class="pri" data-act="start" style="flex:1">Start run</button><button data-act="manual">Log without timer</button></div>`);
+  ${note}
+  <div class="row"><button class="pri" data-act="start" style="flex:1 0 auto;white-space:nowrap">Start run</button><button data-act="manual">Log without timer</button></div>`);
   $('#plan').innerHTML=PLAN.map((q,i)=>{const w=i+1,c=[1,2,3].map(r=>S.runs.some(x=>x.w===w&&x.r===r&&x.pain<4));return `<tr class="${w===S.pos.w?'cur':''}"><td>Wk ${w}</td><td>${desc(q)}</td><td><span class="dots">${c.map(o=>`<i class="${o?'on':''}"></i>`).join('')}</span></td></tr>`}).join('');
   $('#runLog').innerHTML=S.runs.length?S.runs.slice(-12).reverse().map((r,i)=>`<li><span>${nice(r.date)}<br><span class="small mute">Week ${r.w}, Run ${r.r}${r.pain>=4?' (repeat)':''}</span></span><span>Pain ${r.pain}/10 <button class="x" data-act="rdel" data-i="${S.runs.length-1-i}" aria-label="Delete run">✕</button></span></li>`).join(''):'<li class="mute">No runs yet.</li>';
   const td=S.days[today()]||{};

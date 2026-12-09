@@ -1,6 +1,6 @@
 // Serves the app from cache so it opens offline, and refreshes the cache in the background.
 // Bump VERSION on every change so installed copies pick it up.
-const VERSION = 'steady-v20';
+const VERSION = 'steady-v21';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

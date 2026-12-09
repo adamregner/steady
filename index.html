@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Steady">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,97 +13,113 @@
 <link rel="icon" href="icon-192.png">
 <title>Steady</title>
 <style>
-:root{--bg:#f3f2ee;--card:#fff;--ink:#1c1b19;--mute:#6b675f;--line:#e2dfd8;--red:#c8321e;--blue:#1f5fbf;--green:#2f7d4a;--gold:#c98a00;--acc:var(--ink)}
-@media(prefers-color-scheme:dark){:root{--bg:#121110;--card:#1d1c1a;--ink:#f2efe9;--mute:#a7a198;--line:#34312d;--red:#ff6a4f;--blue:#6ea2ff;--green:#6cc58a;--gold:#f0b43a}}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
-body[data-page=eat]{--acc:var(--red)}body[data-page=weight]{--acc:var(--blue)}body[data-page=run]{--acc:var(--green)}
-header{padding:14px 16px 6px;max-width:680px;margin:0 auto}
-header h1{margin:0;font-size:30px;letter-spacing:-.02em;line-height:1.1}
-header p{margin:2px 0 0;color:var(--mute);font-size:15px}
-main{max-width:680px;margin:0 auto;padding:0 12px}
+/* Look and feel modeled on iOS / the Health app: grouped grey background, white rounded cards,
+   colored category labels, big rounded numbers, frosted tab bar. */
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--mute:#8a8a8e;--line:rgba(60,60,67,.18);--fill:rgba(118,118,128,.12);
+--red:#ff3b30;--pink:#ff2d55;--orange:#ff9500;--green:#34c759;--blue:#007aff;--indigo:#5856d6;--purple:#af52de;--teal:#30b0c7;--gold:#ff9f0a;--acc:var(--blue);--bar:rgba(249,249,249,.88)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#8d8d93;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);
+--red:#ff453a;--pink:#ff375f;--orange:#ff9f0a;--green:#30d158;--blue:#0a84ff;--indigo:#5e5ce6;--purple:#bf5af2;--teal:#40c8e0;--gold:#ffd60a;--bar:rgba(22,22,24,.85)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%;letter-spacing:-.01em}
+body{padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+body[data-page=eat]{--acc:var(--green)}body[data-page=weight]{--acc:var(--purple)}body[data-page=run]{--acc:var(--orange)}body[data-page=garmin]{--acc:var(--pink)}
+header{padding:18px 20px 4px;max-width:680px;margin:0 auto;display:flex;flex-direction:column-reverse}
+header h1{margin:0;font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.15}
+header p{margin:0;color:var(--mute);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;min-height:1em}
+main{max-width:680px;margin:0 auto;padding:0 16px}
 section[data-p]{display:none}body[data-page=today] [data-p=today],body[data-page=days] [data-p=days],body[data-page=garmin] [data-p=garmin],body[data-page=eat] [data-p=eat],body[data-page=weight] [data-p=weight],body[data-page=run] [data-p=run]{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
-.card h2{margin:0 0 8px;font-size:19px;letter-spacing:-.01em}
-.card h3{margin:14px 0 6px;font-size:16px}
-.mute{color:var(--mute)}.small{font-size:14px}
-.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:600;letter-spacing:0;color:var(--acc);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card h3{margin:16px 0 6px;font-size:17px;font-weight:600;color:var(--ink)}
+.mute{color:var(--mute)}.small{font-size:15px}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:.5px solid var(--line)}
 .item:first-of-type{border-top:0}
-.item b{display:block}.item small{color:var(--mute);font-size:14px;display:block}
-.tick{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;background:none;padding:0;cursor:pointer}
+.item b{display:block;font-weight:600}.item small{color:var(--mute);font-size:15px;display:block}
+.tick{width:26px;height:26px;border-radius:50%;border:1.5px solid #c7c7cc;display:grid;place-items:center;background:none;padding:0;cursor:pointer;min-height:0}
 .tick.on{background:var(--green);border-color:var(--green)}
-.tick.on::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
-button,.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 50%,transparent);outline-offset:2px}
-input,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;padding:0 10px}
-input.w{width:6.5em;text-align:right}
+.tick.on::after{content:"";width:10px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+button,.btn{font:inherit;font-size:17px;font-weight:600;border-radius:10px;border:0;background:var(--fill);color:var(--blue);min-height:44px;padding:0 16px;cursor:pointer}
+button:active{opacity:.6}
+button:disabled{opacity:.3}
+button.pri{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+input,textarea{font:inherit;font-size:17px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);min-height:44px;padding:0 12px}
+input.w{width:6em;text-align:right;font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-weight:600}
 textarea{width:100%;min-height:90px;padding:10px}
 [hidden]{display:none!important}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-width:64px;border-left:1px solid var(--line)}
-.seg button:first-child{border-left:0}
-.seg button.on{background:var(--ink);color:var(--bg)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{border-radius:7px;min-width:60px;min-height:32px;background:none;color:var(--ink);font-size:13px}
+.seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.times label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.times label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 .dateRow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
-.dateRow button{padding:0}
-.dateRow input{width:100%;text-align:center}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:6px}
-.cal .dh{font-size:12px;color:var(--mute);text-align:center}
-.cal button{min-height:40px;padding:0;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--line)}
-.cal button.sel{outline:2px solid var(--ink)}
-.cal button.fut{opacity:.35}
+.dateRow button{padding:0;background:none;font-size:26px;font-weight:400}
+.dateRow b{font-size:17px}
 .legend{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
-.legend i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
-.big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.big,.pt b,.stats div b,.num{font-family:ui-rounded,-apple-system,"SF Pro Rounded",system-ui,sans-serif}
+.big{font-size:34px;font-weight:700;letter-spacing:0;line-height:1.1;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stats div span{display:block;font-size:13px;color:var(--mute)}
+.stats div span{display:block;font-size:13px;color:var(--mute);font-weight:600}
 .stats div b{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig{position:relative;height:220px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--line);font-variant-numeric:tabular-nums}
 .list li:first-child{border-top:0}
-.x{min-height:36px;min-width:36px;padding:0;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:5px 4px;border-bottom:1px solid var(--line)}
-td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.list li>span:first-child{flex:1 1 0}.list li>span:last-child:not(:first-child){flex:none}
+.x{min-height:32px;min-width:32px;padding:0;color:var(--mute);background:none}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:6px 4px;border-bottom:.5px solid var(--line)}
+td{padding:6px 4px;border-bottom:.5px solid var(--line);vertical-align:top}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-details{border-top:1px solid var(--line)}
+details{border-top:.5px solid var(--line)}
 details:first-of-type{border-top:0}
 summary{cursor:pointer;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary b{font-size:16px}
-summary span{font-size:13px;color:var(--mute);white-space:nowrap}
+summary::after{content:"";flex:none;width:7px;height:7px;border:solid #c4c4c7;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px;transition:transform .2s}
+details[open]>summary::after{transform:rotate(135deg)}
+summary b{font-size:17px;font-weight:600}
+summary span{font-size:15px;color:var(--mute);white-space:nowrap;margin-left:auto}
 details ol{padding-left:20px;margin:6px 0}details ol li{margin-bottom:6px}
-.tip{border-left:4px solid var(--green);padding:6px 10px;margin:8px 0 12px;font-size:14px;background:var(--bg);border-radius:0 8px 8px 0}
-.warn{border-left-color:var(--red)}
-.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
-.dots{display:inline-flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green)}.dots i.on{background:var(--green)}
+.tip{padding:10px 12px;margin:10px 0;font-size:15px;background:color-mix(in srgb,var(--green) 13%,transparent);border-radius:10px}
+.warn{background:color-mix(in srgb,var(--red) 13%,transparent)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);vertical-align:middle}
+.dots{display:inline-flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--orange)}.dots i.on{background:var(--orange)}
 .plan td:first-child{white-space:nowrap;font-weight:600}
-.plan tr.cur td{background:color-mix(in srgb,var(--green) 12%,transparent)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
-nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);min-height:54px;padding:4px 0}
-nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav.tabs button[aria-current=page]{color:var(--ink)}
-nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button[data-go=weight][aria-current=page]{color:var(--blue)}nav.tabs button[data-go=run][aria-current=page]{color:var(--green)}
-#timer,#finish{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));color:#fff;background:#2f7d4a}
+.plan tr.cur td{background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.pt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pt>div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.pt span{display:block;font-size:13px;font-weight:600;color:var(--c,var(--mute))}
+.pt b{display:block;font-size:17px;line-height:1.25;margin-top:2px}
+/* Health-style metric tiles (Garmin page) */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.tiles .card{margin:0;padding:12px 14px}
+.tiles .card h2{color:var(--c);font-size:13px;margin:0 0 14px}
+.tiles .card h2 i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
+.tiles .v{font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-size:28px;font-weight:700;line-height:1}
+.tiles .v small{font-size:15px;font-weight:600;color:var(--mute);margin-left:2px}
+.tiles .s{font-size:13px;color:var(--mute);margin-top:4px}
+.sect{font-size:22px;font-weight:700;margin:22px 4px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:2px 2px calc(2px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:10px;font-weight:500;color:#999;min-height:50px;padding:5px 0 2px;border-radius:0}
+nav.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current=page]{color:var(--blue)}
+nav.tabs button[aria-current=page] svg{stroke-width:2.3}
+#timer,#finish{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));color:#fff;background:#ff9500}
 #timer.on,#finish.on{display:flex}
-#timer.walk{background:#1f4f8f}#timer.warm,#timer.cool{background:#3a3733}#timer.paused{filter:saturate(.4)}
-#tPhase{font-size:clamp(44px,14vw,72px);font-weight:800;letter-spacing:-.02em;line-height:1}
-#tClock{font-size:clamp(72px,26vw,140px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;margin:10px 0}
+#timer.walk{background:#007aff}#timer.warm,#timer.cool{background:#3a3a3c}#timer.paused{filter:saturate(.4)}
+#tPhase{font-size:clamp(44px,14vw,72px);font-weight:800;letter-spacing:-.01em;line-height:1}
+#tClock{font-size:clamp(72px,26vw,140px);font-weight:700;font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1;margin:10px 0}
 #tSub,#tNext{font-size:18px;opacity:.9}
 .tbar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden;margin:16px 0 6px}.tbar i{display:block;height:100%;background:#fff;width:0}
 .tbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.tbtns button,#finish button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;min-height:56px}
-#finish{background:#1c1b19;justify-content:flex-start;gap:14px;overflow:auto}
+.tbtns button,#finish button{background:rgba(255,255,255,.2);color:#fff;min-height:56px}
+#finish{background:#1c1c1e;justify-content:flex-start;gap:14px;overflow:auto}
 #finish h2{font-size:30px;margin:0}
-.pt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pt span{display:block;font-size:13px;color:var(--mute)}.pt b{font-size:15px;line-height:1.3}
 .pain{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.pain button.on{background:#fff;color:#1c1b19}
-@media(max-width:380px){.stats b{font-size:19px}.seg button{min-width:54px}}
+.pain button.on{background:#fff;color:#000}
+@media(max-width:380px){.stats b{font-size:19px}.seg button{min-width:50px}.tiles .v{font-size:24px}}
 </style>
 </head>
 <body data-page="today">
@@ -162,10 +178,10 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 
 <!-- WEIGHT -->
 <section data-p="weight">
-<div class="card"><span class="small mute">7-day average</span><div class="big" id="wAvg">–</div>
+<div class="card"><h2>Weight</h2><span class="small mute">7-day average</span><div class="big" id="wAvg">–</div>
 <div class="stats" style="margin-top:12px"><div><span>vs. last week</span><b id="wWeek">–</b></div><div><span>since start</span><b id="wStart">–</b></div><div><span>to goal</span><b id="wGoal">–</b></div></div>
 <div class="fig" id="wFig"><svg id="wSvg" role="img" aria-label="Weight chart"></svg></div>
-<div class="legend"><i style="background:var(--blue);border-radius:50%;width:10px;height:10px;opacity:.45"></i>daily weigh-in <i style="background:var(--blue);height:4px;width:18px;border:0"></i>7-day average <span id="goalKey"></span></div></div>
+<div class="legend"><i style="background:var(--purple);border-radius:50%;width:10px;height:10px;opacity:.45"></i>daily weigh-in <i style="background:var(--purple);height:4px;width:18px;border:0"></i>7-day average <span id="goalKey"></span></div></div>
 <div class="card"><h2>Log a weigh-in</h2><div class="row"><input type="date" id="wDate"><input class="w" id="wVal" inputmode="decimal" placeholder="lbs" aria-label="Weight in pounds"><button class="pri" data-act="wsave">Save</button></div>
 <p class="small mute">Every morning, after the bathroom, before you eat or drink. Same scale.</p></div>
 <div class="card" id="codeCard"><h2>Steady code</h2><p class="small mute" id="scMsg">One code unlocks everything: weigh-ins, your daily plan, Garmin and your backup. Enter it once on this phone.</p>
@@ -215,7 +231,7 @@ nav.tabs button[data-go=eat][aria-current=page]{color:var(--red)}nav.tabs button
 <!-- GARMIN -->
 <section data-p="garmin">
 <div class="card" id="gToday"></div>
-<div class="card" id="gBody"></div>
+<div class="sect">Body</div><div class="tiles" id="gBody"></div>
 <div class="card" id="gNext"></div>
 <div class="card" id="gActs"></div>
 </section>
@@ -442,28 +458,28 @@ const mins=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math
 const pace=(m,s)=>{if(!m)return'';const p=s/(m/1609.344);return Math.floor(p/60)+':'+pad(Math.round(p%60))+' /mi'};
 function rGarmin(){
   const t=today(),put=(id,h)=>{$(id).innerHTML=h;$(id).hidden=!h};
-  if(!SC.code||!GM){put('#gToday','<h2>Garmin</h2><p class="small mute">'+(SC.code?'Your Garmin data shows up here within the hour.':'Enter your Steady code (top of Today) to turn this on.')+'</p>');put('#gBody','');put('#gNext','');put('#gActs','');return}
+  if(!SC.code||!GM){put('#gToday','<h2>Garmin</h2><p class="small mute">'+(SC.code?'Your Garmin data shows up here within the hour.':'Enter your Steady code (top of Today) to turn this on.')+'</p>');put('#gBody','');$('.sect').hidden=true;put('#gNext','');put('#gActs','');return}
+  $('.sect').hidden=false;
   const w=gmRun(t),ran=gmRan(t),rest=gmWk(t).some(x=>x.rest),rd=GM.readiness||{},b=GM.battery||{},sl=GM.sleep,hv=GM.hrv,st=GM.status||{};
   const upd=new Date(GM.updated);
   let h=`<h2>Today</h2>`;
   if(w)h+=`<p style="margin:0"><b style="font-size:20px">${esc(w.name)}</b>${w.mins?` <span class="mute">· about ${w.mins} min</span>`:''}</p><p class="small ${ran?'':'mute'}" style="margin:4px 0 0">${ran?`Done: ${miles(ran.m)} in ${mins(ran.s)}, ${pace(ran.m,ran.s)}`:'Start it on your watch: Training, then Garmin Coach.'}</p>`;
   else h+=`<p style="margin:0"><b style="font-size:20px">${rest?'Rest day':'No Coach workout today'}</b></p><p class="small mute" style="margin:4px 0 0">${rest?'Rest is part of the plan. An easy walk is fine.':'Walk and stretch today.'}</p>`;
   const rec=rd.recoveryMin?Math.round(rd.recoveryMin/60):0;
-  h+=`<div class="pt" style="margin-top:12px"><div><span>Training readiness</span><b>${rd.score!=null?rd.score+' · '+(human(rd.level)||''):'Still learning'}</b></div><div><span>Recovery time</span><b>${rec?rec+' h':'Recovered'}</b></div></div>`;
+  h+=`<div class="pt" style="margin-top:12px"><div style="--c:var(--green)"><span>Training readiness</span><b>${rd.score!=null?rd.score+' · '+(human(rd.level)||''):'Still learning'}</b></div><div style="--c:var(--orange)"><span>Recovery time</span><b>${rec?rec+' h':'Recovered'}</b></div></div>`;
   if(rd.score==null)h+='<p class="small mute" style="margin:8px 0 0">Readiness needs a few nights of sleep on the watch before it shows a score.</p>';
   else if(human(rd.feedback))h+=`<div class="tip">${esc(human(rd.feedback))}</div>`;
   if(GM.plan){const wkN=Math.floor(daysBetween(GM.plan.start,t)/7)+1;h+=`<p class="small mute" style="margin:10px 0 0">${esc(GM.plan.name)} · week ${Math.max(1,Math.min(wkN,GM.plan.weeks||wkN))} of ${GM.plan.weeks}, ends ${nice(GM.plan.end)}</p>`}
   put('#gToday',h);
-  put('#gBody',`<h2>Body</h2><div class="pt">
-   <div><span>Body Battery</span><b>${b.now??'–'}${b.high!=null?` <span class="small mute">(high ${b.high})</span>`:''}</b></div>
-   <div><span>Sleep last night</span><b>${sl?(sl.secs/3600).toFixed(1)+' h'+(sl.score!=null?' · score '+sl.score:''):'–'}</b></div>
-   <div><span>HRV last night</span><b>${hv&&hv.lastNight?hv.lastNight+' ms'+(human(hv.status)?' · '+human(hv.status):''):'–'}</b></div>
-   <div><span>Resting heart rate</span><b>${GM.rhr?GM.rhr+' bpm':'–'}</b></div>
-   <div><span>Steps</span><b>${GM.steps&&GM.steps.n!=null?GM.steps.n.toLocaleString()+(GM.steps.goal?' of '+GM.steps.goal.toLocaleString():''):'–'}</b></div>
-   <div><span>VO2 max</span><b>${st.vo2??'–'}</b></div></div>
-   ${sl&&sl.start?`<p class="small mute" style="margin:10px 0 0">Slept ${fm(tm(sl.start))} to ${fm(tm(sl.end))}.${human(sl.feedback)?' '+esc(human(sl.feedback))+'.':''}</p>`:''}
-   ${human(st.phrase)?`<p class="small mute" style="margin:6px 0 0">Training status: ${esc(human(st.phrase))}</p>`:''}
-   <p class="small mute" style="margin:6px 0 0">From your watch, updated ${upd.toDateString()===new Date().toDateString()?'today':upd.toLocaleDateString([],{month:'short',day:'numeric'})} at ${upd.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. Checks every hour, 5 AM to 10 PM.</p>`);
+  const tile=(c,label,v,unit,sub)=>`<div class="card" style="--c:var(--${c})"><h2><i></i>${label}</h2><div class="v">${v??'–'}${v!=null&&unit?`<small>${unit}</small>`:''}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+  put('#gBody',
+   tile('teal','Body Battery',b.now,'',b.high!=null?'High today '+b.high:'')+
+   tile('indigo','Sleep',sl?(sl.secs/3600).toFixed(1):null,'hr',sl?(sl.score!=null?'Score '+sl.score:'')+(sl.start?` · ${fm(tm(sl.start))}–${fm(tm(sl.end))}`:''):'')+
+   tile('pink','HRV',hv&&hv.lastNight?hv.lastNight:null,'ms',hv&&human(hv.status)?human(hv.status):'Last night')+
+   tile('red','Resting heart rate',GM.rhr||null,'bpm','Today')+
+   tile('orange','Steps',GM.steps&&GM.steps.n!=null?GM.steps.n.toLocaleString():null,'',GM.steps&&GM.steps.goal?'Goal '+GM.steps.goal.toLocaleString():'')+
+   tile('green','VO2 max',st.vo2??null,'',human(st.phrase)?'Status: '+esc(human(st.phrase)):'Running')+
+   `<p class="small mute" style="grid-column:1/-1;margin:0 4px">${sl&&human(sl.feedback)?'Sleep: '+esc(human(sl.feedback))+'. ':''}Updated ${upd.toDateString()===new Date().toDateString()?'today':upd.toLocaleDateString([],{month:'short',day:'numeric'})} at ${upd.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}, checks every hour from 5 AM to 10 PM.</p>`);
   const up=(GM.workouts||[]).filter(x=>x.date>t);
   put('#gNext',`<h2>Coming up</h2>${up.length?`<ul class="list">${up.map(x=>`<li><span><b>${nice(x.date)}</b><br><span class="small mute">${x.rest?'Rest':esc(x.name)}${x.long?' <span class="pill">long run</span>':x.key?' <span class="pill">key workout</span>':''}</span></span><span class="small">${x.mins?x.mins+' min':''}</span></li>`).join('')}</ul>`:'<p class="small mute">Garmin Coach adds the next workouts after each run syncs. They show here when it does.</p>'}`);
   const ac=GM.acts||[];
@@ -480,7 +496,7 @@ function rPlan(){
   const bed=x=>'Up '+fm(wakeMin(x.date))+', bed '+fm(bedMin(x.date));
   const early=x=>wakeMin(x.date)!==tm(S.set.wakeGoal||'07:00')?' · up '+fm(wakeMin(x.date)):'';
   let h=`<h2>${V===today()?"Today's plan":'Plan for '+nice(V)}</h2>`;
-  h+=d?`<div class="pt"><div><span>Work</span><b>${esc(d.work||'Off')}</b></div><div><span>Exercise</span><b>${ex(d)}</b></div><div><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack':'Normal day'}</b></div><div><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
+  h+=d?`<div class="pt"><div style="--c:var(--blue)"><span>Work</span><b>${esc(d.work||'Off')}</b></div><div style="--c:var(--orange)"><span>Exercise</span><b>${ex(d)}</b></div><div style="--c:var(--green)"><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack':'Normal day'}</b></div><div style="--c:var(--indigo)"><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
       :'<p class="small mute">No plan for this day. It updates every morning at 5.</p>';
   el.innerHTML=h;
 }
@@ -671,7 +687,7 @@ function rToday(){
 let PASTN=14;
 function rDays(){
   const t=today(),wd=d=>nice(d);
-  const row=(d,right)=>`<li><button data-act="pick" data-d="${d}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;align-items:center"><span><b>${d===t?'Today':wd(d)}</b>${(pdOf(d)||{}).work?`<br><span class="small mute">${esc(pdOf(d).work)}</span>`:''}</span><span class="small" style="text-align:right">${right} ›</span></button></li>`;
+  const row=(d,right)=>`<li><button data-act="pick" data-d="${d}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;align-items:center"><span><b>${d===t?'Today':wd(d)}</b>${(pdOf(d)||{}).work?`<br><span class="small mute">${esc(pdOf(d).work)}</span>`:''}</span><span class="small mute" style="text-align:right">${right} <span style="color:#c4c4c7;font-size:20px;vertical-align:-2px">›</span></span></button></li>`;
   const exOf=d=>{const p=pdOf(d),g=gmRun(d);return (g?esc(g.name):isRunDay(d)?'Run'+(p&&p.run?' '+esc(p.run):''):'Walk')+(p&&p.food==='big'?' · big food day':'')};
   let h='<h2>Coming up</h2>';
   if(!SC.code)h+='<p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code (top of Today) to turn it on.</p>';
@@ -722,8 +738,8 @@ function drawW(){
   let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
   g+=`<text x="${L}" y="${H-6}" font-size="12" fill="var(--mute)">${parse(from).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">Today</text>`;
   if(S.set.goal)g+=`<line x1="${L}" x2="${W-R}" y1="${y(S.set.goal)}" y2="${y(S.set.goal)}" stroke="var(--green)" stroke-dasharray="5 5" stroke-width="2"/>`;
-  g+=pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="var(--blue)" opacity=".45"/>`).join('');
-  if(av.length>1)g+=`<polyline points="${av.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
+  g+=pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="var(--purple)" opacity=".45"/>`).join('');
+  if(av.length>1)g+=`<polyline points="${av.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="var(--purple)" stroke-width="3" stroke-linejoin="round"/>`;
   s.innerHTML=g;
 }
 const wRO=new ResizeObserver(()=>{if(document.body.dataset.page==='weight')drawW()});wRO.observe($('#wFig'));

@@ -364,6 +364,8 @@ async function bkPush(){
   try{
     if(!SC.bkSeen){ // first time on this phone: is there a backup already?
       const rem=await bkRemote();
+      // A fresh phone (nothing checked off or logged yet) restores by itself; otherwise ask first.
+      if(rem&&!Object.keys(S.days||{}).length&&!(S.runs||[]).length){bkUse(rem.data);SC.bsha=rem.sha;SC.bkSeen=true;SC.bkDirty=false;SC.bk=Date.parse(rem.saved)||Date.now();scSave();bkBusy=false;render();scSync(true);return}
       if(rem){BK.offer=rem;bkBusy=false;bkRender();return}
       SC.bkSeen=true;SC.bsha='';
     }

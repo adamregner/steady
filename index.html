@@ -112,19 +112,13 @@ nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:1
 nav.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current=page]{color:var(--blue)}
 nav.tabs button[aria-current=page] svg{stroke-width:2.3}
-#timer,#finish{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));color:#fff;background:#ff9500}
-#timer.on,#finish.on{display:flex}
-#timer.walk{background:#007aff}#timer.warm,#timer.cool{background:#3a3a3c}#timer.paused{filter:saturate(.4)}
-#tPhase{font-size:clamp(44px,14vw,72px);font-weight:800;letter-spacing:-.01em;line-height:1}
-#tClock{font-size:clamp(72px,26vw,140px);font-weight:700;font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1;margin:10px 0}
-#tSub,#tNext{font-size:18px;opacity:.9}
-.tbar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden;margin:16px 0 6px}.tbar i{display:block;height:100%;background:#fff;width:0}
-.tbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.tbtns button,#finish button{background:rgba(255,255,255,.2);color:#fff;min-height:56px}
-#finish{background:#1c1c1e;justify-content:flex-start;gap:14px;overflow:auto}
-#finish h2{font-size:30px;margin:0}
-.pain{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
-.pain button.on{background:#fff;color:#000}
+/* Heart-rate zones bar (Garmin page): one coloured slice per zone, 1 = easy grey-blue to 5 = red */
+.zb{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:6px 0 2px;background:var(--fill)}.zb i{display:block;height:100%}
+.zb i:nth-child(1){background:#8e8e93}.zb i:nth-child(2){background:var(--blue)}.zb i:nth-child(3){background:var(--green)}.zb i:nth-child(4){background:var(--orange)}.zb i:nth-child(5){background:var(--red)}
+.phase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 4px}.phase div{font-size:12px;font-weight:600;color:var(--mute);border-top:4px solid var(--fill);padding-top:4px}
+.phase div.on{color:var(--ink);border-color:var(--orange)}.phase div.done{border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
+select{font:inherit;font-size:17px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);min-height:44px;padding:0 10px}
+ul.rk{padding-left:18px;margin:0}ul.rk li{margin-bottom:6px}
 @media(max-width:380px){.stats b{font-size:19px}.seg button{min-width:50px}.tiles .v{font-size:24px}}
 </style>
 </head>
@@ -139,7 +133,8 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <div id="weekPlan"></div>
 <div id="sleepCard"></div>
 <details style="border:0"><summary class="small mute" style="padding:6px 0">How the times are set, and why</summary><ul style="padding-left:18px;margin:0 0 8px" class="small">
-<li><b>Your times follow your work.</b> Wake-up is 40 minutes before you leave (20 to pray and read, 20 to get ready), and never later than 7:00. Bedtime is 8 hours 15 minutes before the next wake-up: 8 hours of sleep plus about 15 minutes to fall asleep.</li>
+<li><b>Your times follow your work.</b> Wake-up is 40 minutes before you leave (20 to pray and read, 20 to get ready), and never later than 7:00. Bedtime is your watch's sleep need before the next wake-up, plus about 15 minutes to fall asleep. Garmin's need is 8 hours on a normal night and goes up after hard training, short nights or a lot of stress, so tonight's bedtime can be earlier.</li>
+<li><b>Finish hard runs at least an hour before bed.</b> Hard exercise right before bed can make it harder to fall asleep. Easy runs in the evening are fine.</li>
 <li><b>Prayer and Bible come first</b>, before your phone, so a busy morning can't crowd them out.</li>
 <li><b>Same wake time</b> on normal days is the biggest lever. Sleep regularity predicts health as well as, or better than, sleep length.</li>
 <li><b>Morning light</b> outdoors is 10 to 50 times brighter than indoors. It makes you alert in the morning and sleepy on time at night. Reading your Bible outside or next to your 10,000 lux light gives you that, so you don't need a walk for it.</li>
@@ -148,6 +143,7 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <li><b>Sleep helps weight loss.</b> On the same diet, people sleeping 5½ hours lost about half as much fat as people sleeping 8½, and were hungrier.</li>
 <li>Can't fall asleep after about 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</li></ul></details></div>
 <div class="card" id="checkCard"><h2>Checklist</h2><div id="checklist"></div></div>
+<div class="card" id="recoCard" hidden></div>
 </section>
 
 <!-- DAYS -->
@@ -207,31 +203,73 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <div class="card"><h2>History</h2><ul class="list" id="wList"></ul></div>
 </section>
 
-<!-- RUN -->
+<!-- RECOVER (was the Run page: the 12-week run/walk plan and its timer were retired 2026-12-13 once
+     Garmin Coach took over the runs; the hash stays #run so old links still land here) -->
 <section data-p="run">
-<div class="card" id="nextRun"></div>
-<div class="card"><h2>Your week</h2>
-<ul class="list"><li><span><b>Run on Garmin Coach's days</b><br><span class="small mute">The Garmin tab shows them. No Coach plan? Then 3 runs a week, never two in a row.</span></span></li>
-<li><span><b>Walk on the other days</b><br><span class="small mute">Plus a Sage stretch and the lower-leg routine. Each day is a run day or a walk day.</span></span></li></ul>
-<div class="row" data-act="leg" style="margin-top:10px"><button class="tick" id="legTick" data-act="leg" aria-label="Stretched today"></button><span>Stretched today</span></div>
-</div>
-<div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes on your walk days. Strengthening is what the research shows protects shins and ankles. Body weight only.</p>
-<ul class="list"><li><span><b>Calf raises</b><br><span class="small mute">Up on your toes, lower slowly over 3 seconds</span></span><span>2 × 15</span></li>
+<div class="card" id="raceCard"></div>
+<div class="card" id="listenCard"></div>
+<div class="card"><h2>What actually helps you recover</h2><p class="small mute" style="margin-top:0">Ranked by how strong the research is. The top two matter more than everything else put together.</p>
+<ol style="padding-left:20px;margin:0" class="small">
+<li><b>Sleep.</b> 8+ hours, more when your watch asks for it. The same wake-up time every day. Teen athletes who slept under 8 hours got hurt about 1.7 times as often.</li>
+<li><b>Enough food.</b> Protein at every meal and carbs around your runs. Too little food for your training weakens bones (see Food for training).</li>
+<li><b>Easy days really easy.</b> About 80% of your running should feel easy enough to talk in full sentences. Only Coach's Threshold, Tempo and Interval runs should feel hard.</li>
+<li><b>Strength work.</b> In a big review, strength training cut overuse injuries about in half. Stretching didn't prevent injuries at all. So do Coach's strength sessions and the lower-leg routine.</li>
+<li><b>Walking on rest days.</b> Gentle movement helps soreness a little.</li>
+<li><b>Massage, foam rolling, compression.</b> Small help with soreness. Fine if you like them, not needed.</li>
+<li><b>Skip ice baths after runs.</b> Cold water as a habit may blunt what your training builds.</li></ol>
+<p class="small mute" style="margin:8px 0 0">Stretch for comfort if it feels good. It just won't prevent injuries.</p></div>
+<div class="card"><h2>Your week, day by day</h2><ul class="list">
+<li><span><b>Hard day</b> (Threshold, Tempo, Intervals)<br><span class="small mute">Eat a carb snack 1–2 hours before. Finish at least an hour before bed. A big meal with protein after.</span></span></li>
+<li><span><b>Easy day</b> (Base, Recovery)<br><span class="small mute">Keep your heart rate in zone 2 (the Garmin tab shows the number). Walk breaks are fine. Then the lower-leg routine.</span></span></li>
+<li><span><b>Long run</b><br><span class="small mute">Big food day. Over an hour: 30–60 g of carbs per hour (a gel every 30–40 minutes). Practice with what you'll use on race day.</span></span></li>
+<li><span><b>Day after the long run</b><br><span class="small mute">Easy walk, carbs and protein, early bed. Nothing hard.</span></span></li>
+<li><span><b>Rest day</b><br><span class="small mute">Walk, the lower-leg routine, normal meals. Don't cut food on rest days: that's when you rebuild.</span></span></li>
+<li><span><b>Strength day</b><br><span class="small mute">Do Coach's session on your watch. Keep it away from the day before the long run.</span></span></li></ul></div>
+<div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes on walk days. Strengthening is what the research shows protects shins and ankles. Body weight only.</p>
+<ul class="list"><li><span><b>Calf raises</b><br><span class="small mute">Up on your toes, lower slowly over 3 seconds. Once 2 × 15 is easy, do them on one leg.</span></span><span>2 × 15</span></li>
+<li><span><b>Bent-knee calf raises</b><br><span class="small mute">Same, with your knees bent a little. This works the soleus, the calf muscle that takes the most load when you run.</span></span><span>2 × 15</span></li>
 <li><span><b>Toe raises</b><br><span class="small mute">Back against a wall, lift your toes toward your shins</span></span><span>2 × 15</span></li>
 <li><span><b>Single-leg balance</b><br><span class="small mute">Later, try it with your eyes closed</span></span><span>3 × 30 s each</span></li></ul>
 <div class="row" data-act="legs2" style="margin-top:10px"><button class="tick" id="legsTick" data-act="legs2" aria-label="Lower-leg routine done today"></button><span>Done today</span></div></div>
-<div class="card"><h2>Rules that keep your shins safe</h2><ul style="padding-left:18px;margin:0" class="small">
-<li><b>Slow enough to talk</b> in full sentences.</li>
-<li><b>Short, quick steps</b> with your feet landing under you, not out in front.</li>
-<li><b>Softer ground</b> (track, trail, treadmill) when you can.</li>
-<li><b>Pain 4+ out of 10</b> in your shins or ankles: repeat the run instead of moving on. The app does this for you.</li></ul>
-<div class="tip warn"><b>Stop and see a doctor</b> if the pain is in one small spot on the bone that hurts when you press it, or it hurts while resting or at night. That can be a stress fracture.</div></div>
-<div class="card"><h2>The 12-week plan</h2><p class="small mute">Each run starts with a 5-minute warm-up walk and ends with a 5-minute cool-down walk.</p><table class="plan"><thead><tr><th>Week</th><th>Workout</th><th>Done</th></tr></thead><tbody id="plan"></tbody></table>
-<div class="row" style="margin-top:10px"><button data-act="restartweek">Restart this week</button><button data-act="backweek">Go back a week</button></div></div>
+<div class="card"><h2>Bones and shins</h2>
+<p class="small" style="margin-top:0">You're 19. Your bones keep getting denser until your mid to late 20s, so what you do now sets your bones for life.</p>
+<ul class="rk small">
+<li><b>Build up slowly.</b> Change one thing at a time: distance, speed or number of days. Long run up no more than about a mile a week.</li>
+<li><b>Short, quick steps</b> with your feet landing under you. A step rate about 5–10% higher puts less load on your legs. Around 170–180 steps a minute is a good target on easy runs (your watch shows cadence).</li>
+<li><b>Softer ground</b> (track, trail, treadmill) for some of your runs.</li>
+<li><b>Calcium from food,</b> about 1,000 mg a day: 3 servings of dairy (Greek yogurt, milk, cheese) gets you most of the way.</li>
+<li><b>Hops for your bones</b> (optional, on a non-run day, once your shins feel fine): 10–20 small hops on both feet, 3 days a week. Bones respond to short, quick impacts.</li>
+<li><b>Eat enough.</b> Losing weight too fast while training hard is a known cause of stress fractures.</li></ul>
+<div class="tip warn"><b>Stop running and see a doctor</b> if the pain is in one small spot on the bone that hurts when you press it, hurts when you hop on that leg, or hurts while resting or at night. That can be a stress fracture.</div></div>
+<div class="card"><h2>Food for training</h2><ul class="rk small">
+<li><b>Protein:</b> your 150 g a day is right. Spread it out, about 30–40 g a meal.</li>
+<li><b>Before a hard or long run:</b> a carb snack 1–2 hours before (toast, banana, oats).</li>
+<li><b>After:</b> a normal meal with protein and carbs within a couple of hours is enough. No need to rush.</li>
+<li><b>Long-run days are big food days.</b> The Today page switches to big food on Coach's long runs.</li>
+<li><b>From January 4 (Build phase):</b> aim to lose about 1 lb a week, not 2. If the 7-day average drops faster, eat more.</li>
+<li><b>Drink to thirst.</b> Pale yellow pee means you're fine. Drinking way past thirst can be dangerous too.</li></ul>
+<div class="tip warn"><b>Signs you're not eating enough for your training:</b> tired all the time, getting sick a lot, bad sleep, low mood, low sex drive or fewer morning erections, aches that won't go away. If several show up, eat more and tell a doctor.</div></div>
+<div class="card"><h2>Vitamins and supplements</h2>
+<div class="tip"><b>Do this first:</b> ask a doctor for a blood test of <b>vitamin D</b> (25-OH), <b>ferritin</b> (iron) and a basic metabolic panel. Buy vitamins based on the results, not guesses.</div>
+<ul class="list">
+<li><span><b>Vitamin D</b><br><span class="small mute">Only if the test says it's low, at the dose the doctor gives. Low vitamin D is common in winter.</span></span><span class="pill">if low</span></li>
+<li><span><b>Iron</b><br><span class="small mute">Only if ferritin is low. Too much iron is harmful, so never take it to "be safe".</span></span><span class="pill">if low</span></li>
+<li><span><b>Calcium</b><br><span class="small mute">From food first (3 servings of dairy). A pill only to fill a gap.</span></span><span class="pill">food first</span></li>
+<li><span><b>Caffeine</b><br><span class="small mute">The one supplement with strong evidence for running. 170–260 mg (about 2 cups of coffee) an hour before the race. Test it on a long run first.</span></span><span class="pill">race day</span></li>
+<li><span><b>Tart cherry juice</b><br><span class="small mute">One small study of marathon runners showed faster recovery. Optional, around a long run.</span></span><span class="pill">optional</span></li>
+<li><span><b>Creatine, collagen, omega-3, magnesium, beet juice</b><br><span class="small mute">Little evidence for a new half-marathon runner. Save your money.</span></span><span class="pill">skip</span></li></ul>
+<div class="tip warn"><b>Avoid:</b> daily high-dose vitamin C and E pills (they blunted training gains in a study), and ibuprofen or Aleve as a habit. <b>Never take them during the race:</b> it's linked to kidney injury. Need a pain pill? Tylenol, and ask a doctor about any pain you need pills to run through.</div>
+<p class="small mute" style="margin:8px 0 0">If you buy a supplement, pick one with the <b>NSF Certified for Sport</b> or <b>Informed Sport</b> seal. Supplements aren't checked by the FDA before they're sold.</p></div>
+<div class="card"><h2>Race day: Mar 7</h2><ul class="rk small">
+<li><b>The goal is to finish feeling good.</b> Run/walk is fine. Don't chase a time in your first half.</li>
+<li><b>The night before:</b> a normal dinner with plenty of carbs. No big "carb load" needed.</li>
+<li><b>Race morning:</b> a carb breakfast 2–3 hours before the 8:00 start, plus caffeine if you tested it.</li>
+<li><b>During:</b> a gel every 30–40 minutes from about 30–45 minutes in. Water at the stations when thirsty.</li>
+<li><b>Nothing new on race day:</b> same shoes, socks, gels and breakfast you used on your long runs.</li></ul></div>
 <div class="card"><h2>Shoes</h2>
 <p class="small" style="margin:0">Run in a cushioned running shoe. Try pairs on in the store and jog a few steps. The research says the pair that feels most comfortable is the best pick for you.</p>
 <p class="small mute" style="margin:8px 0 0">Replace them every 300–500 miles.</p></div>
-<div class="card"><h2>Run log</h2><ul class="list" id="runLog"></ul></div>
+<p class="small mute" style="padding:0 6px">From a research review on 2026-12-13 (sports-medicine reviews, IOC and ACSM statements, NIH fact sheets). General information, not medical advice.</p>
 </section>
 
 <!-- GARMIN -->
@@ -240,6 +278,7 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <div class="sect">Body</div><div class="tiles" id="gBody"></div>
 <div class="card" id="gNext"></div>
 <div class="card" id="gActs"></div>
+<div class="card" id="gDays"></div>
 </section>
 </main>
 
@@ -248,25 +287,9 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 <button data-go="days"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>Days</button>
 <button data-go="eat"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>Eat</button>
 <button data-go="weight"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M12 8l2-2M8 9a4 4 0 0 1 8 0"/></svg>Weight</button>
-<button data-go="run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4M7 12l3-4 4 1 2 4 3 1M10 8l1.5 7.5"/></svg>Run</button>
+<button data-go="run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.8"/><path d="M9 21l2.5-5.5L14 17v4M7 12l3-4 4 1 2 4 3 1M10 8l1.5 7.5"/></svg>Recover</button>
 <button data-go="garmin"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 9.5V12l1.5 1.5"/></svg>Garmin</button>
 </nav>
-
-<div id="timer" role="dialog" aria-label="Run timer">
-<div><div id="tPhase">Warm-up</div><div id="tClock">5:00</div><div id="tSub"></div></div>
-<div><div id="tNext"></div><div class="tbar"><i id="tBar"></i></div><div class="small" id="tTotal" style="opacity:.85;margin-bottom:14px"></div>
-<div class="tbtns"><button data-act="tpause" id="tPause">Pause</button><button data-act="tskip">Skip</button><button data-act="tend">End</button></div>
-<p class="small" style="opacity:.8;margin:12px 0 0">Keep this screen open. You'll hear a beep and a voice at each change.</p></div>
-</div>
-
-<div id="finish" role="dialog" aria-label="Finish run">
-<h2>Nice work.</h2>
-<p id="fSub"></p>
-<p><b>How did your shins and ankles feel?</b><br><span class="small" style="opacity:.8">0 = nothing, 3 = a little sore, 5 = it hurt, 10 = had to stop</span></p>
-<div class="pain" id="pain"></div>
-<p class="small" id="fMsg" style="opacity:.9"></p>
-<div class="row"><button data-act="fsave" style="background:#fff;color:#1c1b19;flex:1">Save run</button><button data-act="fcancel">Don't save</button></div>
-</div>
 
 <script>
 {
@@ -357,7 +380,7 @@ async function scSync(force){
       if(n)save();
     }
     if(p.status==='fulfilled')plUse(p.value);
-    if(g.status==='fulfilled'&&g.value&&g.value.updated){GM=g.value;try{localStorage.setItem('steady-garmin',JSON.stringify(GM))}catch(e){}}
+    if(g.status==='fulfilled'&&g.value&&g.value.updated){GM=g.value;try{localStorage.setItem('steady-garmin',JSON.stringify(GM))}catch(e){}gmFill()}
     const all=[w,p,g],ok=all.some(x=>x.status==='fulfilled');
     const bad=all.filter(x=>x.status==='rejected');
     SC.err=!bad.length?'':!ok&&bad.some(x=>x.reason.message==='code')?'code':ok?'part':'net';
@@ -484,38 +507,107 @@ const gmActs=d=>GM&&Array.isArray(GM.acts)?GM.acts.filter(a=>a.date===d):[];
 const gmRan=d=>gmActs(d).find(a=>/run/i.test(a.type))||null;
 // Garmin has spoken for a day once it has published workouts up to (or past) it.
 const gmKnows=d=>!!(GM&&GM.plan&&d>=GM.plan.start&&d<=GM.plan.end&&Array.isArray(GM.workouts)&&GM.workouts.some(w=>w.date>=d));
+const gmDay=d=>GM&&GM.days&&GM.days[d]||null;
+// A walk the watch recorded, or a 10,000-step day, counts as the day's walk.
+const gmWalked=d=>{const a=gmActs(d).find(a=>/walk|hik/i.test(a.type));if(a)return 'Walk on your watch: '+mins(a.s);const g=gmDay(d);return g&&g.steps>=10000?g.steps.toLocaleString()+' steps on your watch':''};
+const gmStr=d=>gmWk(d).find(w=>!w.rest&&/strength/i.test(w.sport))||null;
+const gmStrDone=d=>gmActs(d).find(a=>/strength/i.test(a.type))||null;
+// Coach's long runs (or any run of an hour+) are big food days.
+const gmBig=d=>gmWk(d).some(w=>!w.rest&&/run/i.test(w.sport||'')&&(w.long||w.mins>=60));
+const gmHard=w=>!!w&&/THRESHOLD|TEMPO|VO2|ANAEROBIC|SPRINT/i.test((w.te||'')+' '+(w.name||''))||!!w&&/interval|threshold|tempo|sprint|hill|vo2/i.test(w.name||'');
+/* Garmin's sleep need (minutes) for the night that follows day d. It's 8 h on a normal night and goes up after
+   hard training, short nights or stress. Only tonight's is known; other nights use 8 h. */
+const needFor=d=>{const n=GM&&GM.sleepNeed;return n&&n.date===addDays(d,1)&&n.min>=360&&n.min<=720?n.min:480};
+const hmin=m=>Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+const PH={BASE:['Base','Mostly easy miles to build your engine, with a little faster work.'],BUILD:['Build','Longer long runs and more tempo work. Eat enough: lose about 1 lb a week, not 2.'],PEAK:['Peak','Your biggest weeks. Sleep and food matter most now.'],TAPER:['Taper','Less running so you show up fresh. Keep sleeping and eating well.']};
+const gmPhase=d=>GM&&Array.isArray(GM.phases)?GM.phases.find(p=>d>=p.start&&d<=p.end)||null:null;
+/* Sleep times come from the watch: a day's "woke up" is the end of the night before, its "went to bed" is the start
+   of the next night. Garmin files each night under the morning it ends. Typed times always win (ws/ns = from watch). */
+function gmFill(){if(!GM||!GM.days)return;let n=0;
+  for(const [k,g] of Object.entries(GM.days)){
+    if(g.e&&k<=today()){const x=day(k);if(!x.wake||x.ws){if(x.wake!==g.e){x.wake=g.e;n++}x.ws=1}}
+    if(g.s){const x=day(addDays(k,-1));if(!x.night||x.ns){if(x.night!==g.s){x.night=g.s;n++}x.ns=1}}
+  }
+  if(n)save()}
 const human=c=>{c=String(c||'').replace(/^(POSITIVE|NEGATIVE)_/,'').toLowerCase().replace(/_/g,' ').trim();return c&&c!=='none'&&c!=='unknown'&&c!=='invalid'?c[0].toUpperCase()+c.slice(1):''};
 const miles=m=>(m/1609.344).toFixed(2)+' mi';
 const mins=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.round(s/60)+' min';
 const pace=(m,s)=>{if(!m)return'';const p=s/(m/1609.344);return Math.floor(p/60)+':'+pad(Math.round(p%60))+' /mi'};
 function rGarmin(){
   const t=today(),put=(id,h)=>{$(id).innerHTML=h;$(id).hidden=!h};
-  if(!SC.code||!GM){put('#gToday','<h2>Garmin</h2><p class="small mute">'+(SC.code?'Your Garmin data shows up here within the hour.':'Enter your Steady code (top of Today) to turn this on.')+'</p>');put('#gBody','');$('.sect').hidden=true;put('#gNext','');put('#gActs','');return}
+  if(!SC.code||!GM){put('#gToday','<h2>Garmin</h2><p class="small mute">'+(SC.code?'Your Garmin data shows up here within the hour.':'Enter your Steady code (top of Today) to turn this on.')+'</p>');put('#gBody','');$('.sect').hidden=true;put('#gNext','');put('#gActs','');put('#gDays','');return}
   $('.sect').hidden=false;
-  const w=gmRun(t),ran=gmRan(t),rest=gmWk(t).some(x=>x.rest),rd=GM.readiness||{},b=GM.battery||{},sl=GM.sleep,hv=GM.hrv,st=GM.status||{};
-  const upd=new Date(GM.updated);
+  const w=gmRun(t),ran=gmRan(t),rest=gmWk(t).some(x=>x.rest),rd=GM.readiness||{},b=GM.battery||{},sl=GM.sleep,hv=GM.hrv,st=GM.status||{},z=GM.zones||[];
+  const upd=new Date(GM.updated),dsc=x=>x.desc?esc(String(x.desc).replace(/@/g,' at ')):'';
   let h=`<h2>Today</h2>`;
-  if(w)h+=`<p style="margin:0"><b style="font-size:20px">${esc(w.name)}</b>${w.mins?` <span class="mute">· about ${w.mins} min</span>`:''}</p><p class="small ${ran?'':'mute'}" style="margin:4px 0 0">${ran?`Done: ${miles(ran.m)} in ${mins(ran.s)}, ${pace(ran.m,ran.s)}`:'Start it on your watch: Training, then Garmin Coach.'}</p>`;
-  else h+=`<p style="margin:0"><b style="font-size:20px">${rest?'Rest day':'No Coach workout today'}</b></p><p class="small mute" style="margin:4px 0 0">${rest?'Rest is part of the plan. An easy walk is fine.':'Walk and stretch today.'}</p>`;
+  if(w)h+=`<p style="margin:0"><b style="font-size:20px">${esc(w.name)}</b>${w.mins?` <span class="mute">· about ${w.mins} min</span>`:''}</p>${w.desc?`<p class="small" style="margin:2px 0 0">${dsc(w)}</p>`:''}<p class="small ${ran?'':'mute'}" style="margin:4px 0 0">${ran?`Done: ${miles(ran.m)} in ${mins(ran.s)}, ${pace(ran.m,ran.s)}`:'Start it on your watch: Training, then Garmin Coach.'}</p>`;
+  else h+=`<p style="margin:0"><b style="font-size:20px">${rest?'Rest day':'No Coach run today'}</b></p><p class="small mute" style="margin:4px 0 0">${rest?'Rest is part of the plan. An easy walk is fine.':'Walk and stretch today.'}</p>`;
+  const sw=gmStr(t);if(sw)h+=`<p class="small" style="margin:6px 0 0"><b>Also: ${esc(sw.name)}</b>${sw.mins?` · about ${sw.mins} min`:''} (strength, on your watch)</p>`;
   const rec=rd.recoveryMin?Math.round(rd.recoveryMin/60):0;
   h+=`<div class="pt" style="margin-top:12px"><div style="--c:var(--green)"><span>Training readiness</span><b>${rd.score!=null?rd.score+' · '+(human(rd.level)||''):'Still learning'}</b></div><div style="--c:var(--orange)"><span>Recovery time</span><b>${rec?rec+' h':'Recovered'}</b></div></div>`;
   if(rd.score==null)h+='<p class="small mute" style="margin:8px 0 0">Readiness needs a few nights of sleep on the watch before it shows a score.</p>';
-  else if(human(rd.feedback))h+=`<div class="tip">${esc(human(rd.feedback))}</div>`;
-  if(GM.plan){const wkN=Math.floor(daysBetween(GM.plan.start,t)/7)+1;h+=`<p class="small mute" style="margin:10px 0 0">${esc(GM.plan.name)} · week ${Math.max(1,Math.min(wkN,GM.plan.weeks||wkN))} of ${GM.plan.weeks}, ends ${nice(GM.plan.end)}</p>`}
+  else{if(human(rd.feedback))h+=`<div class="tip">${esc(human(rd.feedback))}</div>`;
+    const f=rd.f||{},nm={sleep:'Sleep',sleepHistory:'Sleep history',recovery:'Recovery',stress:'Stress',hrv:'HRV',load:'Load'};
+    const fs=Object.keys(nm).filter(k=>f[k]>0).map(k=>`${nm[k]} ${f[k]}%`);
+    if(fs.length)h+=`<p class="small mute" style="margin:0">What goes into it (100% = best): ${fs.join(' · ')}</p>`}
+  if(GM.plan){const wkN=Math.floor(daysBetween(GM.plan.start,t)/7)+1,ph=gmPhase(t),r=GM.race;h+=`<p class="small mute" style="margin:10px 0 0">${esc(GM.plan.name)} · week ${Math.max(1,Math.min(wkN,GM.plan.weeks||wkN))} of ${GM.plan.weeks}${ph&&PH[ph.phase]?' · '+PH[ph.phase][0]+' phase':''}${r&&r.date>=t?` · race in ${daysBetween(t,r.date)} days`:`, ends ${nice(GM.plan.end)}`}</p>`}
   put('#gToday',h);
   const tile=(c,label,v,unit,sub)=>`<div class="card" style="--c:var(--${c})"><h2><i></i>${label}</h2><div class="v">${v??'–'}${v!=null&&unit?`<small>${unit}</small>`:''}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+  const need=needFor(t),stg=sl&&sl.deep!=null?`Deep ${(sl.deep/3600).toFixed(1)} · REM ${((sl.rem||0)/3600).toFixed(1)} h`:'';
+  const rhrs=Object.values(GM.days||{}).map(x=>x.rhr).filter(Boolean),rAvg=rhrs.length?Math.round(rhrs.reduce((a,c)=>a+c,0)/rhrs.length):null;
   put('#gBody',
-   tile('teal','Body Battery',b.now,'',b.high!=null?'High today '+b.high:'')+
+   tile('teal','Body Battery',b.now,'',b.low!=null?`Low ${b.low} · high ${b.high}`:b.high!=null?'High today '+b.high:'')+
    tile('indigo','Sleep',sl?(sl.secs/3600).toFixed(1):null,'hr',sl?(sl.score!=null?'Score '+sl.score:'')+(sl.start?` · ${fm(tm(sl.start))}–${fm(tm(sl.end))}`:''):'')+
-   tile('pink','HRV',hv&&hv.lastNight?hv.lastNight:null,'ms',hv&&human(hv.status)?human(hv.status):'Last night')+
-   tile('red','Resting heart rate',GM.rhr||null,'bpm','Today')+
+   tile('indigo','Sleep need tonight',(need/60).toFixed(need%60?1:0),'hr',need>480?'Up from 8 h. Bed by '+fm(bedMin(t)):'Bed by '+fm(bedMin(t)))+
+   tile('pink','HRV',hv&&hv.lastNight?hv.lastNight:null,'ms',hv&&hv.weekly?'7-day average '+hv.weekly:'Last night')+
+   tile('red','Resting heart rate',GM.rhr||null,'bpm',rAvg?'2-week average '+rAvg:'Today')+
+   tile('teal','Stress',GM.stress&&GM.stress.avg!=null&&GM.stress.avg>=0?GM.stress.avg:null,'',GM.stress&&GM.stress.highMin?GM.stress.highMin+' min high today':'Average today, 0–100')+
    tile('orange','Steps',GM.steps&&GM.steps.n!=null?GM.steps.n.toLocaleString():null,'',GM.steps&&GM.steps.goal?'Goal '+GM.steps.goal.toLocaleString():'')+
-   tile('green','VO2 max',st.vo2??null,'',human(st.phrase)?'Status: '+esc(human(st.phrase)):'Running')+
-   `<p class="small mute" style="grid-column:1/-1;margin:0 4px">${sl&&human(sl.feedback)?'Sleep: '+esc(human(sl.feedback))+'. ':''}Updated ${upd.toDateString()===new Date().toDateString()?'today':upd.toLocaleDateString([],{month:'short',day:'numeric'})} at ${upd.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}, checks every hour from 5 AM to 10 PM.</p>`);
+   tile('orange','Intensity minutes',GM.im&&GM.im.week!=null?GM.im.week:null,'',GM.im&&GM.im.goal?'This week · goal '+GM.im.goal:'This week')+
+   tile('green','VO2 max',st.vo2!=null?Math.round(st.vo2):null,'',human(st.phrase)?'Status: '+esc(human(st.phrase)):'Running')+
+   tile('blue','Easy-run heart rate',z[1]&&z[2]?z[1]+'–'+(z[2]-1):null,'bpm','Zone 2: keep easy runs here')+
+   `<p class="small mute" style="grid-column:1/-1;margin:0 4px">${sl&&human(sl.feedback)?'Sleep: '+esc(human(sl.feedback))+'. ':''}${stg?stg+'. ':''}Updated ${upd.toDateString()===new Date().toDateString()?'today':upd.toLocaleDateString([],{month:'short',day:'numeric'})} at ${upd.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}, checks every hour from 5 AM to 10 PM.</p>`);
   const up=(GM.workouts||[]).filter(x=>x.date>t);
-  put('#gNext',`<h2>Coming up</h2>${up.length?`<ul class="list">${up.map(x=>`<li><span><b>${nice(x.date)}</b><br><span class="small mute">${x.rest?'Rest':esc(x.name)}${x.long?' <span class="pill">long run</span>':x.key?' <span class="pill">key workout</span>':''}</span></span><span class="small">${x.mins?x.mins+' min':''}</span></li>`).join('')}</ul>`:'<p class="small mute">Garmin Coach adds the next workouts after each run syncs. They show here when it does.</p>'}`);
+  put('#gNext',`<h2>Coming up</h2>${up.length?`<ul class="list">${up.map(x=>`<li><span><b>${nice(x.date)}</b><br><span class="small mute">${x.rest?'Rest':esc(x.name)+(/strength/i.test(x.sport)?' (strength)':'')}${x.long?' <span class="pill">long run</span>':x.key?' <span class="pill">key workout</span>':''}${x.desc?'<br>'+dsc(x):''}</span></span><span class="small">${x.mins?x.mins+' min':''}</span></li>`).join('')}</ul>`:'<p class="small mute">Garmin Coach adds the next workouts after each run syncs. They show here when it does.</p>'}`);
   const ac=GM.acts||[];
-  put('#gActs',`<h2>Recent activities</h2>${ac.length?`<ul class="list">${ac.slice(0,10).map(a=>`<li><span><b>${esc(a.name)}</b><br><span class="small mute">${nice(a.date)}${a.m?' · '+miles(a.m)+' · '+pace(a.m,a.s):''}${a.hr?' · '+Math.round(a.hr)+' bpm':''}</span></span><span class="small">${mins(a.s)}</span></li>`).join('')}</ul>`:'<p class="small mute">No activities yet.</p>'}`);
+  const zb=a=>{if(!Array.isArray(a.z))return'';const tot=a.z.reduce((p,c)=>p+c,0);if(tot<5)return'';const hard=a.z[2]+a.z[3]+a.z[4];
+    return `<div class="zb" role="img" aria-label="Heart rate zones">${a.z.map(m=>`<i style="width:${(m/tot*100).toFixed(1)}%"></i>`).join('')}</div><span class="small mute">Zones 1–5: ${a.z.join(' · ')} min${/base|recovery|easy/i.test(a.name)&&hard/tot>.4?` <b style="color:var(--red)">· too hard for an easy run</b>`:''}</span>`};
+  put('#gActs',`<h2>Recent activities</h2>${ac.length?`<ul class="list">${ac.slice(0,10).map(a=>`<li><span><b>${esc(a.name)}</b><br><span class="small mute">${nice(a.date)}${a.time?' '+fm(tm(a.time)):''}${a.m?' · '+miles(a.m)+' · '+pace(a.m,a.s):''}${a.hr?' · '+Math.round(a.hr)+' bpm':''}</span>${/run/i.test(a.type)?zb(a):''}</span><span class="small">${mins(a.s)}</span></li>`).join('')}</ul>`:'<p class="small mute">No activities yet.</p>'}`);
+  const dk=Object.keys(GM.days||{}).sort().reverse().slice(0,14);
+  put('#gDays',dk.length?`<h2>Last 2 weeks</h2><table><thead><tr><th>Day</th><th class="n">Sleep</th><th class="n">Score</th><th class="n">Battery</th><th class="n">Ready</th></tr></thead><tbody>${dk.map(k=>{const x=GM.days[k];return `<tr><td>${parse(k).toLocaleDateString(undefined,{weekday:'short',month:'numeric',day:'numeric'})}</td><td class="n">${x.secs?(x.secs/3600).toFixed(1)+' h':'–'}</td><td class="n">${x.score??'–'}</td><td class="n">${x.bbHi!=null?x.bbLo+'–'+x.bbHi:'–'}</td><td class="n">${x.ready??'–'}</td></tr>`}).join('')}</tbody></table><p class="small mute" style="margin:8px 0 0">Sleep is the night before that morning. Battery = lowest to highest Body Battery that day.</p>`:'');
+}
+
+/* ---------- recovery today ----------
+   What Garmin Coach doesn't say: how to recover. Built from the watch's numbers and today's workout, using the
+   2026-12-13 research review (HealthPlan\recovery-research\research.md). Shows on Today, for today only. */
+function rReco(){
+  const el=$('#recoCard');if(!el)return;
+  const t=today();
+  if(V!==t||!SC.code||!GM){el.hidden=true;return}
+  const rd=GM.readiness||{},b=GM.battery||{},z=GM.zones||[],z2=z[2]?z[2]-1:null,it=[],warn=[];
+  if(rd.score!=null){const f=rd.f||{},nm={sleep:"last night's sleep",sleepHistory:'short sleep over the last few nights',recovery:'recovery from your last workout',stress:'stress'};
+    const low=Object.keys(nm).filter(k=>f[k]>0).sort((a,c)=>f[a]-f[c])[0];
+    it.push(`<b>Readiness ${rd.score}${human(rd.level)?' ('+human(rd.level).toLowerCase()+')':''}.</b>${low&&f[low]<70?` What's pulling it down most: ${nm[low]}.`:''}`)}
+  const need=needFor(t),bed=bedMin(t),why=(GM.sleepNeed&&GM.sleepNeed.why)||{},wy=[];
+  if(why.sleepHistoryAdjustment==='INCREASING')wy.push("you've slept short lately");if(why.trainingFeedback&&why.trainingFeedback!=='NO_CHANGE')wy.push('of your training');if(why.hrvAdjustment&&why.hrvAdjustment!=='NO_CHANGE')wy.push('of your HRV');
+  it.push(`<b>Bed by ${fm(bed)} tonight.</b> `+(need>480?`Your watch wants ${hmin(need)} of sleep tonight, more than the usual 8${wy.length?', because '+wy.join(' and '):''}.`:'That gives you 8 hours before your wake-up.'));
+  const w=gmRun(t),y=addDays(t,-1),yLong=gmWk(y).some(x=>x.long)||gmActs(y).some(a=>/run/i.test(a.type)&&a.s>=3600);
+  if(runDone(t))it.push('<b>Run done.</b> Have protein and carbs at your next meal, and do the lower-leg routine if your legs feel up to it.');
+  else if(w&&(w.long||w.mins>=60))it.push(`<b>Long run today${w.mins?' (about '+w.mins+' min)':''}.</b> Carb breakfast 2–3 hours before. Past an hour, take 30–60 g of carbs an hour, like a gel every 30–40 minutes. It's a big food day.`);
+  else if(gmHard(w))it.push(`<b>Hard run today (${esc(w.name)}).</b> Have a carb snack 1–2 hours before, and finish by ${fm(bed-60)} so you can fall asleep.${rd.score!=null&&rd.score<50?' Readiness is low, so if the paces feel too hard, run it at easy effort. Coach adjusts.':''}`);
+  else if(w)it.push(`<b>Easy run today (${esc(w.name)}).</b> ${z2?`Keep your heart rate under ${z2} bpm (zone 2).`:'Slow enough to talk in full sentences.'} Walk breaks are fine.`);
+  else if(yLong)it.push('<b>Day after the long run.</b> Easy walk, carbs and protein, early bed. Nothing hard today.');
+  else if(gmWk(t).some(x=>x.rest))it.push("<b>Rest day.</b> An easy walk and the lower-leg routine. Eat your normal meals: don't cut food on rest days, that's when you rebuild.");
+  const sw=gmStr(t);if(sw&&!gmStrDone(t))it.push(`<b>Strength: ${esc(sw.name)}.</b> Start it on your watch (Training, then Garmin Coach). Strength work is what cuts running injuries.`);
+  const lr=(GM.acts||[]).filter(a=>/run/i.test(a.type)&&a.date>=addDays(t,-4)&&a.date<=t)[0];
+  if(lr&&Array.isArray(lr.z)&&z2&&/base|recovery|easy/i.test(lr.name)){const tot=lr.z.reduce((p,c)=>p+c,0),hard=lr.z[2]+lr.z[3]+lr.z[4];
+    if(tot>=10&&hard/tot>.4)warn.push(`<b>Your last easy run was too hard:</b> ${hard} of ${tot} minutes above zone 2. Slow down or walk whenever you pass ${z2} bpm. Easy runs build your engine only when they're easy.`)}
+  if(lr&&lr.time>='20:30'){const ns=(gmDay(addDays(lr.date,1))||{}).s;if(ns&&ns>='00:30'&&ns<'05:00')it.push(`<b>Run earlier when you can.</b> After your ${fm(tm(lr.time))} run you fell asleep at ${fm(tm(ns))}.`)}
+  if(b.now!=null&&b.now<25)it.push(`<b>Body Battery is ${b.now}.</b> Keep the rest of today easy. A 20-minute nap before 3 PM helps.`);
+  const sd=[0,1,2,3].map(i=>addDays(t,-i)).find(d=>(S.days[d]||{}).shin>=4);
+  if(sd)warn.push(`<b>Shin or ankle pain ${S.days[sd].shin}/10 after your run ${sd===t?'today':nice(sd)}.</b> Take your next run short and easy, or walk instead. Pain in one spot on the bone, or at rest or at night? Stop running and see a doctor.`);
+  el.hidden=false;
+  el.innerHTML=`<h2>Recovery today</h2>${warn.map(x=>`<div class="tip warn">${x}</div>`).join('')}<ul class="rk small">${it.map(x=>`<li>${x}</li>`).join('')}</ul><button data-go="run" style="margin-top:6px">More on the Recover page</button>`;
 }
 
 function rPlan(){
@@ -524,11 +616,11 @@ function rPlan(){
   if(!PL||!PL.days){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
   const ex=x=>gmRun(x.date)?esc(gmRun(x.date).name)+(x.run?' at '+esc(x.run):''):gmKnows(x.date)&&x.run?'Walk + Sage stretch + leg routine':x.run?'Run at '+esc(x.run):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
-  const big=x=>x.food?x.food==='big':!!x.breakfast;
+  const big=x=>(x.food?x.food==='big':!!x.breakfast)||gmBig(x.date);
   const bed=x=>'Up '+fm(wakeMin(x.date))+', bed '+fm(bedMin(x.date));
   const early=x=>wakeMin(x.date)!==tm(S.set.wakeGoal||'07:00')?' · up '+fm(wakeMin(x.date)):'';
   let h=`<h2>${V===today()?"Today's plan":'Plan for '+nice(V)}</h2>`;
-  h+=d?`<div class="pt"><div style="--c:var(--blue)"><span>Work</span><b>${esc(d.work||'Off')}</b></div><div style="--c:var(--orange)"><span>Exercise</span><b>${ex(d)}</b></div><div style="--c:var(--green)"><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack':'Normal day'}</b></div><div style="--c:var(--indigo)"><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
+  h+=d?`<div class="pt"><div style="--c:var(--blue)"><span>Work</span><b>${esc(d.work||'Off')}</b></div><div style="--c:var(--orange)"><span>Exercise</span><b>${ex(d)}</b></div><div style="--c:var(--green)"><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack'+(gmBig(d.date)&&d.food!=='big'?' (long run)':''):'Normal day'}</b></div><div style="--c:var(--indigo)"><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
       :'<p class="small mute">No plan for this day. It updates every morning at 5.</p>';
   el.innerHTML=h;
 }
@@ -557,7 +649,7 @@ function wakeMin(d){
   if(lb!=null){const sleepIn=Math.min(lb+495-1440,480);if(sleepIn>w)w=must!=null?Math.min(sleepIn,must):sleepIn}
   return w;
 }
-function bedMin(d){let b=wakeMin(addDays(d,1))+1440-495;const lb=lateBed(d);if(lb!=null)b=Math.max(b,lb);return b}
+function bedMin(d){let b=wakeMin(addDays(d,1))+1440-needFor(d)-15;const lb=lateBed(d);if(lb!=null)b=Math.max(b,lb);return b}
 function rSleep(){
   const el=$('#sleepCard');if(!el)return;
   const w=wakeMin(V),lv=leaveOf(V),b=bedMin(V),nw=wakeMin(addDays(V,1)),lb=lateBed(V);
@@ -577,7 +669,7 @@ function rSleep(){
   add(b-480,'Last caffeine','');
   add(b-165,'Dinner done','','about '+fm(b-165));
   add(b-45,'Lights low, screens off','');
-  add(b,'In bed',lb!=null&&b===lb?(trip?'An hour after you are done for the night':'An hour after you get home'):`8 hours before tomorrow's ${fm(nw)} wake-up`);
+  add(b,'In bed',lb!=null&&b===lb?(trip?'An hour after you are done for the night':'An hour after you get home'):`${hmin(needFor(V))} before tomorrow's ${fm(nw)} wake-up${needFor(V)>480?' (your watch says you need extra tonight)':''}`);
   rows.sort((a,c)=>a.m-c.m);
   let h=`<h3 style="margin-top:16px">Schedule</h3><ul class="list">`+rows.map(r=>`<li><span><b>${r.t}</b>${r.sub?`<br><span class="small mute">${r.sub}</span>`:''}</span><span style="text-align:right;white-space:nowrap">${r.time}</span></li>`).join('')+'</ul>';
   if(nw<360)h+=`<div class="tip"><b>Early start tomorrow.</b> Bed at ${fm(b)} is hard when your body is used to later. Do your best: dinner by ${fm(b-165)}, lights low at ${fm(b-45)}. Still awake after 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</div>`;
@@ -655,17 +747,11 @@ const recipeHTML=l=>`<details><summary><b>${l.name}</b><span>${Math.round(l.k/l.
   <tr><td><b>Per ${l.u1}</b></td><td class="small">${Math.round(l.p/l.n)}g protein</td><td class="n"><b>${Math.round(l.k/l.n)}</b></td><td class="n"><b>${money(l.c/l.n)}</b></td></tr></tbody></table>
   <h3>Method</h3><ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="tip">${l.tip}</div>${l.link?`<p class="small" style="margin:0 0 12px"><a href="${l.link}" target="_blank" rel="noopener">Chef Jean-Pierre's original recipe</a></p>`:''}</details>`;
 const SIDES=[['Rice, cooked','¾ cup',155,.15],['Egg noodles, cooked','¾ cup',165,.25],['Potatoes','6 oz',130,.25],['Green beans, frozen','1 cup',35,.40]];
-const PLAN=[[60,120,8],[90,120,7],[120,120,6],[180,120,5],[240,90,5],[300,90,4],[420,90,3],[600,90,2],[720,60,2],[1200,0,1],[1500,0,1],[1800,0,1]];
-const dur=s=>s<60?s+' sec':(s%60?(s/60).toFixed(1).replace('.5','½').replace('.0',''):s/60)+' min';
-const desc=p=>p[2]===1?`Run ${dur(p[0])} without stopping, easy pace`:`${p[2]} × (run ${dur(p[0])}, walk ${dur(p[1])})`;
-const segsFor=p=>{const a=[{k:'warm',t:'Warm-up walk',s:300}];for(let i=0;i<p[2];i++){a.push({k:'run',t:'Run',s:p[0],n:i+1});if(i<p[2]-1&&p[1])a.push({k:'walk',t:'Walk',s:p[1]})}a.push({k:'cool',t:'Cool-down walk',s:300});return a};
-const totalMin=p=>Math.round(segsFor(p).reduce((t,x)=>t+x.s,0)/60);
-
 /* ---------- view state ---------- */
 let V=today(),VT=today(),wBad=false;
 // The line under "Weigh in" always has text, so saving a weight never shifts the list under Adam's finger.
 const wNote=d=>S.weights[d]==null?(SC.code?'Scale fills it in':'Type your weight'):SC.days&&SC.days[d]?'From your scale':'Saved';
-const PAGES={today:['Today',''],days:['Days','Tap a day to open it'],garmin:['Garmin','Coach plan, recovery and sleep from your watch'],eat:['Eat','Cook once a week, no counting'],weight:['Weight',''],run:['Run','Run/walk, built to protect your shins']};
+const PAGES={today:['Today',''],days:['Days','Tap a day to open it'],garmin:['Garmin','Coach plan, recovery and sleep from your watch'],eat:['Eat','Cook once a week, no counting'],weight:['Weight',''],run:['Recover','Sleep, food, bones and race prep']};
 function go(p){if(p==='week')p='days';if(!PAGES[p])p='today';document.body.dataset.page=p;document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.go===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#ttl').textContent=PAGES[p][0];render();window.scrollTo(0,0)}
 
 /* ---------- helpers ---------- */
@@ -676,9 +762,8 @@ const rotWeek=d=>{const n=Math.floor(daysBetween(S.set.rot,d)/7);return((n%3)+3)
    The lower-leg routine goes on walk days only. */
 const isRunDay=d=>{if(runOn(d)||gmRan(d)||gmRun(d))return true;if(gmKnows(d))return false;const p=pdOf(d);return!!(p&&p.run)};
 const runDone=d=>!!(runOn(d)||gmRan(d));
-const checks=d=>{const x=S.days[d]||{},rd=isRunDay(d),c=[!!S.weights[d],rd?runDone(d):!!x.walk,!!x.stretch,!!x.food&&x.food!=='no',!!(x.wake&&x.night)];if(!rd)c.push(!!x.legs);return{done:c.filter(Boolean).length,total:c.length}};
+const checks=d=>{const x=S.days[d]||{},rd=isRunDay(d),c=[!!S.weights[d],rd?runDone(d):!!(x.walk||gmWalked(d)),!!x.stretch,!!x.food&&x.food!=='no',!!(x.wake&&x.night)];if(!rd)c.push(!!x.legs);if(gmStr(d))c.push(!!(x.str||gmStrDone(d)));return{done:c.filter(Boolean).length,total:c.length}};
 const lastDay=()=>{const p=PL&&Array.isArray(PL.days)&&PL.days.length?PL.days[PL.days.length-1].date:'';return p>today()?p:today()};
-const curPlan=()=>PLAN[Math.min(S.pos.w,12)-1];
 
 /* ---------- TODAY ---------- */
 function rToday(){
@@ -687,7 +772,7 @@ function rToday(){
   $('#sub').textContent=isT?nice(V):fut?nice(V)+' (coming up)':nice(V)+' (past day)';
   document.querySelector('[data-act=dnext]').disabled=V>=lastDay();
   $('#checkCard').hidden=fut;
-  rPlan();rSleep();
+  rPlan();rSleep();rReco();
   if(fut)return;
   const tk=(on,act,label,id)=>act?`<button class="tick ${on?'on':''}" data-act="${act}" aria-label="${label}" aria-pressed="${!!on}"></button>`:`<span class="tick ${on?'on':''}"${id?` id="${id}"`:''} aria-hidden="true"></span>`;
   let ex;
@@ -698,20 +783,24 @@ function rToday(){
     ex=`<div class="item">${tk(!!(gr||r))}<div><b>Run${gw?': '+esc(gw.name):''}</b><small>${sub}</small></div>${!gr&&isT?'<button data-go="garmin">Garmin</button>':'<span></span>'}</div>`;
   }else if(rd){
     const when=p&&p.run?esc(p.run)+'. ':'';
-    const sub=r?`Week ${r.w}, Run ${r.r}. Shin pain ${r.pain}/10.`:S.pos.w>12?when+'Plan finished: run 30 minutes, easy pace.':`${when}Week ${S.pos.w}, Run ${S.pos.r}: ${desc(curPlan())}`;
-    ex=`<div class="item">${tk(!!r)}<div><b>Run</b><small>${sub}</small></div>${!r&&isT&&S.pos.w<=12?'<button data-go="run">Go</button>':'<span></span>'}</div>`;
+    const sub=r?`Logged here. Shin pain ${r.pain}/10.`:`${when}Easy pace. Record it on your watch.`;
+    ex=`<div class="item">${tk(!!r)}<div><b>Run</b><small>${sub}</small></div><span></span></div>`;
   }else{
     const wt=p&&/^\d{1,2}:\d{2}$/.test(p.walk||'')?fm(tm(p.walk))+'. ':'';
-    ex=`<div class="item" data-act="walk">${tk(!!x.walk,'walk','Walked today')}<div><b>Walk</b><small>${wt}${p&&/mr\.? ?paul/i.test(p.work||'')?'Optional: work keeps you moving.':'Easy pace, any time today.'}</small></div><span></span></div>`;
+    const gwk=gmWalked(V);
+    ex=gwk?`<div class="item">${tk(true)}<div><b>Walk</b><small>${esc(gwk)}</small></div><span></span></div>`
+      :`<div class="item" data-act="walk">${tk(!!x.walk,'walk','Walked today')}<div><b>Walk</b><small>${wt}${p&&/mr\.? ?paul/i.test(p.work||'')?'Optional: work keeps you moving.':'Easy pace, any time today.'}</small></div><span></span></div>`;
   }
   const wasOpen=!!($('#checklist details')||{}).open;
   $('#checklist').innerHTML=`
   <div class="item">${tk(!!w,'','','twTick')}<div><b>Weigh in</b><small id="twMsg">${wBad?'Pounds, like 189.6':wNote(V)}</small></div><input class="w" id="tw" inputmode="decimal" placeholder="lbs" value="${w??''}" aria-label="Weight in pounds"></div>
   ${ex}
+  ${runDone(V)?`<div class="item"><span></span><div><b>Shins and ankles after</b><small>${x.shin==null||x.shin===''?'0 = nothing, 3 = a little sore, 5+ = it hurt':x.shin>=7?'Rest from running 3–5 days. Walking is fine.':x.shin>=4?'Next run short and easy, or walk instead.':'Good.'}</small></div><select id="shin" aria-label="Shin and ankle pain, 0 to 10"><option value="">–</option>${Array.from({length:11},(_,i)=>`<option value="${i}"${x.shin!=null&&x.shin!==''&&+x.shin===i?' selected':''}>${i}</option>`).join('')}</select></div>`:''}
+  ${(()=>{const sw=gmStr(V);if(!sw)return'';const dn=gmStrDone(V);return dn?`<div class="item">${tk(true)}<div><b>Strength: ${esc(sw.name)}</b><small>Done on your watch</small></div><span></span></div>`:`<div class="item" data-act="str">${tk(!!x.str,'str','Strength done')}<div><b>Strength: ${esc(sw.name)}</b><small>${sw.mins?'About '+sw.mins+' min. ':''}Garmin Coach, on your watch.</small></div><span></span></div>`})()}
   <div class="item" data-act="stretch">${tk(!!x.stretch,'stretch','Stretched today')}<div><b>Stretch</b><small>With the Sage app</small></div><span></span></div>
   ${rd?'':`<div class="item" data-act="legs">${tk(!!x.legs,'legs','Lower-leg routine done')}<div><b>Lower-leg routine</b><small>Calf raises, toe raises, balance. 5 minutes.</small></div><span></span></div>`}
   <div class="item" data-act="food">${tk(!!x.food&&x.food!=='no','food','Ate to the plan')}<div><b>Ate to the plan</b><small>A snack here and there still counts.</small></div><span></span></div>
-  <div class="item">${tk(!!(x.wake&&x.night),'','','slTick')}<div><b>Sleep</b><small>Goal: up ${fm(wakeMin(V))}, bed ${fm(bedMin(V))}.</small>
+  <div class="item">${tk(!!(x.wake&&x.night),'','','slTick')}<div><b>Sleep</b><small id="slNote">Goal: up ${fm(wakeMin(V))}, bed ${fm(bedMin(V))}.${x.ws||x.ns?' Times from your watch.':''}</small>
   <div class="times"><label>Woke up${isT?' this morning':''}<input type="time" id="wake" value="${x.wake||''}"></label><label>Went to bed${isT?' tonight':''}<input type="time" id="night" value="${x.night||''}"></label></div>
   <details style="border:0"${wasOpen?' open':''}><summary class="small mute" style="padding:8px 0">Normal wake-up time</summary><div class="times"><label>On days off<input type="time" id="wakeGoal" value="${S.set.wakeGoal}"></label><span class="small mute" style="align-self:end">Work days wake earlier when they need to. Bedtime follows from it.</span></div></details></div><span></span></div>`;
   wBad=false;
@@ -724,7 +813,7 @@ let PASTN=14;
 function rDays(){
   const t=today(),wd=d=>nice(d);
   const row=(d,right)=>`<li style="padding:4px 0"><button data-act="pick" data-d="${d}" style="all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center"><span><b>${d===t?'Today':wd(d)}</b>${(pdOf(d)||{}).work?`<br><span class="small mute">${esc(pdOf(d).work)}</span>`:''}</span><span class="small mute" style="text-align:right">${right} <span style="color:#c4c4c7;font-size:20px;vertical-align:-2px">›</span></span></button></li>`;
-  const exOf=d=>{const p=pdOf(d),g=gmRun(d);return (g?esc(g.name):isRunDay(d)?'Run'+(p&&p.run?' '+esc(p.run):''):'Walk')+(p&&p.food==='big'?' · big food day':'')};
+  const exOf=d=>{const p=pdOf(d),g=gmRun(d);return (g?esc(g.name):isRunDay(d)?'Run'+(p&&p.run?' '+esc(p.run):''):'Walk')+(gmStr(d)?' + strength':'')+((p&&p.food==='big')||gmBig(d)?' · big food day':'')};
   let h='<h2>Coming up</h2>';
   if(!SC.code)h+='<p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code (top of Today) to turn it on.</p>';
   else if(!PL||!PL.days)h+='<p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';
@@ -786,61 +875,28 @@ const wRO=new ResizeObserver(()=>{if(document.body.dataset.page==='weight')drawW
 
 /* ---------- RUN ---------- */
 function rRun(){
-  const p=curPlan(),done=S.pos.w>12,t=today(),y=addDays(t,-1);
-  /* Garmin Coach decides the run days. While its plan is running, the old "never two days in a row" advice
-     never argues with it: a Coach run today is just shown, and the hard warning only appears without Coach. */
-  const coach=!!(GM&&GM.plan&&t>=GM.plan.start&&t<=GM.plan.end),cw=gmRun(t);
-  const nx=coach?(GM.workouts||[]).filter(w=>w.date>t&&!w.rest&&/run/i.test(w.sport||'run')).sort((a,b)=>a.date<b.date?-1:1)[0]:null;
-  const note=runDone(t)?(coach?`<div class="tip">You already ran today.${nx?` Garmin Coach's next run: ${nice(nx.date)}.`:''}</div>`:'<div class="tip">You already ran today. Walk tomorrow; your next run is the day after.</div>')
-    :cw?`<div class="tip">Garmin Coach has a run for you today: <b>${esc(cw.name)}</b>. Start it on your watch.</div>`
-    :coach&&gmKnows(t)?'<div class="tip">No Garmin Coach run today. Walk and stretch instead.</div>'
-    :runDone(y)?(coach?'<div class="tip">You ran yesterday. Walk today unless Garmin Coach adds a run for today.</div>':'<div class="tip warn">You ran yesterday. Walk today and run tomorrow so your shins can recover.</div>'):'';
-  const pn=GM&&GM.plan?String(GM.plan.name||'').replace(/\s*plan\s*$/i,''):'';
-  const gmNote=GM&&GM.plan?`<div class="tip">You're following ${pn?`your <b>${esc(pn)}</b> plan`:'a plan'} on Garmin Coach now. Your watch guides each run and the Garmin tab shows the plan. This 12-week plan is only a backup.</div>`:'';
-  $('#nextRun').innerHTML=gmNote+(done?`<h2>Plan finished</h2><p>You can run 30 minutes without stopping. ${coach?'Garmin Coach picks your run days.':'Keep it at 3 runs a week, never two days in a row.'}</p>${note}<button data-act="restartplan">Start the plan over</button>`:
-  `<span class="pill">${coach?'Backup plan · ':''}Week ${S.pos.w} of 12 · Run ${S.pos.r} of 3</span><h2 style="margin-top:8px;font-size:24px">${desc(p)}</h2>
-  <p class="small mute" style="margin-top:-4px">About ${totalMin(p)} minutes with the 5-minute warm-up and cool-down walks.</p>
-  ${note}
-  <div class="row"><button class="pri" data-act="start" style="flex:1 0 auto;white-space:nowrap">Start run</button><button data-act="manual">Log without timer</button></div>`);
-  $('#plan').innerHTML=PLAN.map((q,i)=>{const w=i+1,c=[1,2,3].map(r=>S.runs.some(x=>x.w===w&&x.r===r&&x.pain<4));return `<tr class="${w===S.pos.w?'cur':''}"><td>Wk ${w}</td><td>${desc(q)}</td><td><span class="dots">${c.map(o=>`<i class="${o?'on':''}"></i>`).join('')}</span></td></tr>`}).join('');
-  $('#runLog').innerHTML=S.runs.length?S.runs.slice(-12).reverse().map((r,i)=>`<li><span>${nice(r.date)}<br><span class="small mute">Week ${r.w}, Run ${r.r}${r.pain>=4?' (repeat)':''}</span></span><span>Pain ${r.pain}/10 <button class="x" data-act="rdel" data-i="${S.runs.length-1-i}" aria-label="Delete run">✕</button></span></li>`).join(''):'<li class="mute">No runs yet.</li>';
+  const t=today(),r=GM&&GM.race,ph=gmPhase(t);
+  let h='<h2>Your half marathon</h2>';
+  if(r&&r.date>=t){const n=daysBetween(t,r.date);h+=`<p style="margin:0"><b style="font-size:20px">${esc(r.name)}</b></p><p class="small mute" style="margin:4px 0 0">${nice(r.date)}${r.time?' at '+fm(tm(r.time)):''} · ${n===0?'today!':n===1?'tomorrow':n+' days to go'}</p>`}
+  else h+='<p class="small mute" style="margin:0">'+(SC.code?'Your race and Garmin Coach plan show up here once your watch data comes in.':'Enter your Steady code (top of Today) to see your race and training phase here.')+'</p>';
+  if(GM&&Array.isArray(GM.phases)){const four=GM.phases.filter(p=>PH[p.phase]);
+    h+=`<div class="phase">${four.map(p=>`<div class="${p===ph?'on':t>p.end?'done':''}">${PH[p.phase][0]}<br><span class="mute" style="font-weight:400">${parse(p.start).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join('')}</div>`;
+    if(ph&&PH[ph.phase])h+=`<p class="small" style="margin:6px 0 0"><b>${PH[ph.phase][0]} until ${nice(ph.end)}.</b> ${PH[ph.phase][1]}</p>`}
+  h+='<p class="small mute" style="margin:8px 0 0">Garmin Coach plans your runs. This page is the rest: sleep, food, bones and race prep.</p>';
+  $('#raceCard').innerHTML=h;
+  // When to listen to the watch: trends, not one bad number.
+  let l='<h2>When to listen to your watch</h2>';
+  const dd=GM&&GM.days?Object.keys(GM.days).sort():[],rs=dd.slice(-2).map(k=>GM.days[k].ready);
+  if(rs.length===2&&rs.every(v=>v!=null&&v<50))l+=`<div class="tip warn">Readiness has been low two mornings in a row (${rs.join(', ')}). Make today's run easy, or rest. Coach adapts.</div>`;
+  const rh=dd.map(k=>GM.days[k].rhr).filter(Boolean);
+  if(GM&&GM.rhr&&rh.length>=5){const av=rh.slice(0,-1).reduce((a,c)=>a+c,0)/(rh.length-1);if(GM.rhr>=av+5)l+=`<div class="tip warn">Resting heart rate is ${GM.rhr}, ${Math.round(GM.rhr-av)} above your normal. That can mean you're run down or getting sick. Go easy today.</div>`}
+  l+=`<ul class="rk small"><li><b>Look at trends, not one day.</b> Readiness low two mornings in a row, or resting heart rate 5+ above normal: swap a hard run for an easy one, or rest.</li>
+<li><b>Feel fine and slept well?</b> Do the planned run even if one number is low.</li>
+<li><b>Sick, or sharp pain?</b> That beats any number on the watch. Rest.</li></ul>`;
+  $('#listenCard').innerHTML=l;
   const td=S.days[today()]||{};
-  $('#legTick').classList.toggle('on',!!td.stretch);$('#legTick').setAttribute('aria-pressed',!!td.stretch);
   $('#legsTick').classList.toggle('on',!!td.legs);$('#legsTick').setAttribute('aria-pressed',!!td.legs);
 }
-
-/* ---------- timer ---------- */
-let T=null,ac=null,wl=null;
-function beep(f,ms,at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+at;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.4,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+ms/1000);o.start(t0);o.stop(t0+ms/1000+0.05)}catch(e){}}
-function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=1;speechSynthesis.speak(u)}catch(e){}}
-async function lock(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
-function cue(sg){if(sg.k==='run'){beep(880,180);beep(880,180,.25);say(`Run, ${dur(sg.s)}`)}else if(sg.k==='walk'){beep(520,350);say(`Walk, ${dur(sg.s)}`)}else if(sg.k==='cool'){beep(520,350);say('Cool-down walk, 5 minutes')}else say('Warm-up walk, 5 minutes. Then the run starts.')}
-const mmss=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
-function startRun(){const p=curPlan();T={segs:segsFor(p),start:Date.now(),paused:null,pausedTot:0,idx:-1,tot:segsFor(p).reduce((t,x)=>t+x.s,0)};beep(660,120);lock();$('#timer').classList.add('on');$('#tPause').textContent='Pause';tick();T.iv=setInterval(tick,250)}
-function elapsed(){return((T.paused||Date.now())-T.start-T.pausedTot)/1000}
-function tick(){if(!T)return;const e=elapsed();if(e>=T.tot){endRun(true);return}
-  let acc=0,i=0;while(i<T.segs.length&&acc+T.segs[i].s<=e){acc+=T.segs[i].s;i++}
-  const sg=T.segs[i];if(i!==T.idx){T.idx=i;cue(sg)}
-  const left=acc+sg.s-e,reps=T.segs.filter(x=>x.k==='run').length,nx=T.segs[i+1];
-  const el=$('#timer');el.className='on '+sg.k+(T.paused?' paused':'');
-  $('#tPhase').textContent=T.paused?'Paused':sg.t;$('#tClock').textContent=mmss(Math.ceil(left));
-  $('#tSub').textContent=sg.k==='run'?`Run ${sg.n} of ${reps}`:sg.k==='walk'?'Walk briskly, catch your breath':sg.k==='warm'?'Easy pace, loosen up':'Almost done. Easy pace.';
-  $('#tNext').textContent=nx?`Next: ${nx.t.toLowerCase()} ${dur(nx.s)}`:'Last part';
-  $('#tBar').style.width=(e/T.tot*100).toFixed(1)+'%';$('#tTotal').textContent=`${mmss(e)} of ${mmss(T.tot)}`}
-function skip(){if(!T)return;const e=elapsed();let acc=0;for(const sg of T.segs){acc+=sg.s;if(acc>e){T.start-=(acc-e)*1000+50;break}}tick()}
-function endRun(finished){if(!T)return;clearInterval(T.iv);const e=elapsed();T=null;$('#timer').classList.remove('on');try{wl&&wl.release()}catch(x){}wl=null;
-  if(finished){beep(880,150);beep(990,150,.2);beep(1175,300,.4);say('Done. Great work.')}
-  if(finished||e>60)openFinish(finished)}
-let PAIN=null;
-function openFinish(full){PAIN=null;$('#fSub').textContent=`Week ${S.pos.w}, Run ${S.pos.r}${full?'':' (ended early)'}.`;$('#fMsg').textContent='';
-  $('#pain').innerHTML=Array.from({length:11},(_,i)=>`<button data-act="pain" data-v="${i}">${i}</button>`).join('');$('#finish').classList.add('on')}
-function saveRun(){if(PAIN===null){$('#fMsg').textContent='Tap a number first.';return}
-  S.runs.push({w:S.pos.w,r:S.pos.r,date:today(),pain:PAIN});const d=day(today());d.walk=d.walk||false;
-  if(PAIN<4){S.pos.r++;if(S.pos.r>3){S.pos.r=1;S.pos.w++}}
-  save();$('#finish').classList.remove('on');render();
-  if(PAIN>=7)alertBox('That much pain means rest. Take 3–5 days off running (walking is fine), ice your shins, and keep up the lower-leg routine. If it hurts in one spot on the bone, or while resting, see a doctor.');
-  else if(PAIN>=4)alertBox('You\'ll repeat this run next time instead of moving on. That\'s how you avoid shin splints this time.')}
-function alertBox(m){const n=$('#nextRun');n.insertAdjacentHTML('afterbegin',`<div class="tip warn">${esc(m)}</div>`)}
 
 /* ---------- render ---------- */
 /* A sync that lands while Adam is typing (say, his weight) would redraw the box under his fingers and lose
@@ -867,9 +923,8 @@ document.addEventListener('click',e=>{
   else if(a==='dnext'){if(V<lastDay()){V=addDays(V,1);rToday()}}
   else if(a==='pick'){V=b.dataset.d;location.hash='today'}
   else if(a==='more'){PASTN+=14;rDays()}
-  else if(a==='walk'||a==='stretch'||a==='legs'){const d=day(V);d[a]=!d[a];save();rToday()}
+  else if(a==='walk'||a==='stretch'||a==='legs'||a==='str'){const d=day(V);d[a]=!d[a];save();rToday()}
   else if(a==='legs2'){const d=day(today());d.legs=!d.legs;save();rRun()}
-  else if(a==='leg'){const d=day(today());d.stretch=!d.stretch;save();rRun()}
   else if(a==='food'){const d=day(V);d.food=d.food&&d.food!=='no'?'':'yes';save();rToday()}
   else if(a==='wsave'){const v=parseFloat($('#wVal').value),d=$('#wDate').value,m=$('#wMsg');
     if(!d||d>today()){m.textContent='Pick today or an earlier day.';m.hidden=false;return}
@@ -884,18 +939,6 @@ document.addEventListener('click',e=>{
     BK.ask=false;$('#bkMsg').textContent='Restoring…';bkRemote().then(rem=>{if(!rem){$('#bkMsg').textContent='No backup on GitHub yet.';return}bkUse(rem.data);SC.bsha=rem.sha;SC.bkSeen=true;SC.bkDirty=false;scSave();render();$('#bkMsg').textContent='Restored.'},e=>{SC.bkErr=e.message==='key'?'key':'net';bkRender()})}
   else if(a==='scoff'){if(!sure(b,'Tap again to disconnect'))return;clearTimeout(bkTimer);SC={};scSave();render()}
   else if(a==='goalsave'){const v=parseFloat($('#goal').value);S.set.goal=v>50?v:'';save();rWeight()}
-  else if(a==='start')startRun();
-  else if(a==='manual')openFinish(true);
-  else if(a==='tpause'){if(!T)return;if(T.paused){T.pausedTot+=Date.now()-T.paused;T.paused=null;b.textContent='Pause'}else{T.paused=Date.now();b.textContent='Resume';speechSynthesis&&speechSynthesis.cancel()}tick()}
-  else if(a==='tskip')skip();
-  else if(a==='tend')endRun(false);
-  else if(a==='pain'){PAIN=+b.dataset.v;document.querySelectorAll('#pain button').forEach(x=>x.classList.toggle('on',x===b));$('#fMsg').textContent=PAIN>=7?'Ouch. Save it and read the note on the Run page.':PAIN>=4?'You\'ll repeat this run next time.':'Good. On to the next run.'}
-  else if(a==='fsave')saveRun();
-  else if(a==='fcancel'){$('#finish').classList.remove('on')}
-  else if(a==='rdel'){if(!sure(b,'Delete'))return;S.runs.splice(+b.dataset.i,1);save();rRun()}
-  else if(a==='restartweek'){S.pos.r=1;save();rRun()}
-  else if(a==='backweek'){S.pos.w=Math.max(1,Math.min(S.pos.w,13)-1);S.pos.r=1;save();rRun()}
-  else if(a==='restartplan'){S.pos={w:1,r:1};save();rRun()}
 });
 document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   if(id==='tw'){const n=parseFloat(v);
@@ -905,21 +948,22 @@ document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
     save();
     // Update in place: redrawing the list here could swallow the tap that took focus out of this box.
     const w=S.weights[V];e.target.value=w??'';$('#twTick').classList.toggle('on',w!=null);$('#twMsg').textContent=wNote(V)}
-  else if(id==='night'||id==='wake'){const x=day(V);x[id]=v;save();$('#slTick').classList.toggle('on',!!(x.wake&&x.night))}
+  else if(id==='night'||id==='wake'){const x=day(V);x[id]=v;delete x[id==='wake'?'ws':'ns'];save();$('#slTick').classList.toggle('on',!!(x.wake&&x.night));if(!x.ws&&!x.ns)$('#slNote').textContent=$('#slNote').textContent.replace(' Times from your watch.','')}
+  else if(id==='shin'){const x=day(V);if(v==='')delete x.shin;else x.shin=+v;save();rToday()}
   else if(id==='bedGoal'||id==='wakeGoal'){S.set[id]=v;save();rToday()}
   else if(id==='rot'&&v){S.set.rot=v;S.set.rotSet=true;save();rEat()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tw')e.target.blur();if(e.key==='Enter'&&e.target.id==='wVal')$('[data-act=wsave]').click()});
 // Past midnight with the app still open: move "today" along (unless he's looking at another day on purpose).
 function newDay(){if(today()===VT)return false;if(V===VT)V=today();VT=today();if($('#wDate').value<today())$('#wDate').value='';rEat.k='';return true}
-setInterval(()=>{if(document.visibilityState==='visible'&&newDay()&&!T)render()},30000);
+setInterval(()=>{if(document.visibilityState==='visible'&&newDay())render()},30000);
 /* App updates: a new version takes over in the background; the page reloads into it at a safe moment
-   (not during a run, not while typing or saving a run). */
+   (not while typing). */
 let updReady=false,updCheck=Date.now();
-const canReload=()=>!T&&!typing()&&!$('#finish').classList.contains('on');
+const canReload=()=>!typing();
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'){
     if(updReady&&canReload()){location.reload();return}
-    if(T){lock();tick()}newDay();render();scSync();if(SC.bkDirty||!SC.bkSeen)bkSoon(1000);
+    newDay();render();scSync();if(SC.bkDirty||!SC.bkSeen)bkSoon(1000);
     if(Date.now()-updCheck>36e5&&navigator.serviceWorker){updCheck=Date.now();navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}
   }else{
     // Leaving the app: a half-typed weight or time still gets saved, and the backup goes out now.
@@ -928,6 +972,7 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+gmFill();
 go(location.hash.slice(1)||'today');
 scSync(true);
 if(SC.code&&(SC.bkDirty||!SC.bkSeen))bkSoon(2000);

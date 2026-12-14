@@ -118,6 +118,7 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.3}
 .phase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 4px}.phase div{font-size:12px;font-weight:600;color:var(--mute);border-top:4px solid var(--fill);padding-top:4px}
 .phase div.on{color:var(--ink);border-color:var(--orange)}.phase div.done{border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
 select{font:inherit;font-size:17px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);min-height:44px;padding:0 10px}
+.msel{display:block;width:100%;margin:4px 0 2px;font-size:16px;min-height:44px;font-weight:600}
 ul.rk{padding-left:18px;margin:0}ul.rk li{margin-bottom:6px}
 @media(max-width:380px){.stats b{font-size:19px}.seg button{min-width:50px}.tiles .v{font-size:24px}}
 </style>
@@ -132,16 +133,7 @@ ul.rk{padding-left:18px;margin:0}ul.rk li{margin-bottom:6px}
 <div class="dateRow" style="margin-bottom:10px"><button data-act="dprev" aria-label="Previous day">‹</button><b id="vdLbl" style="text-align:center"></b><button data-act="dnext" aria-label="Next day">›</button></div>
 <div id="weekPlan"></div>
 <div id="sleepCard"></div>
-<details style="border:0"><summary class="small mute" style="padding:6px 0">How the times are set, and why</summary><ul style="padding-left:18px;margin:0 0 8px" class="small">
-<li><b>Your times follow your work.</b> Wake-up is 40 minutes before you leave (20 to pray and read, 20 to get ready), and never later than 7:00. Bedtime is your watch's sleep need before the next wake-up, plus about 15 minutes to fall asleep. Garmin's need is 8 hours on a normal night and goes up after hard training, short nights or a lot of stress, so tonight's bedtime can be earlier.</li>
-<li><b>Finish hard runs at least an hour before bed.</b> Hard exercise right before bed can make it harder to fall asleep. Easy runs in the evening are fine.</li>
-<li><b>Prayer and Bible come first</b>, before your phone, so a busy morning can't crowd them out.</li>
-<li><b>Same wake time</b> on normal days is the biggest lever. Sleep regularity predicts health as well as, or better than, sleep length.</li>
-<li><b>Morning light</b> outdoors is 10 to 50 times brighter than indoors. It makes you alert in the morning and sleepy on time at night. Reading your Bible outside or next to your 10,000 lux light gives you that, so you don't need a walk for it.</li>
-<li><b>Bright light and screens late</b> push your clock later and hold back melatonin.</li>
-<li><b>Caffeine</b> 6 hours before bed still cut sleep by about an hour in one study, even when people didn't notice.</li>
-<li><b>Sleep helps weight loss.</b> On the same diet, people sleeping 5½ hours lost about half as much fat as people sleeping 8½, and were hungrier.</li>
-<li>Can't fall asleep after about 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</li></ul></details></div>
+</div>
 <div class="card" id="checkCard"><h2>Checklist</h2><div id="checklist"></div></div>
 <div class="card" id="recoCard" hidden></div>
 </section>
@@ -154,29 +146,11 @@ ul.rk{padding-left:18px;margin:0}ul.rk li{margin-bottom:6px}
 
 <!-- EAT -->
 <section data-p="eat">
-<div class="card" id="thisWeek"></div>
-<div class="card"><h2>How much to eat</h2>
-<p class="small mute" style="margin-top:0">Every day: breakfast, a lunch container, dinner with a side, and about 150 g of protein.</p>
-<ul class="list"><li><span><b>Coffee shop days + days off</b><br><span class="small mute">Breakfast + lunch + dinner with a side + 2 protein snacks</span></span><span class="small">about 2,000–2,100 cal</span></li>
-<li><span><b>Mr. Paul days</b> <span class="pill">big day</span><br><span class="small mute">All of that, plus a 2nd breakfast item and a big snack (like a PB&amp;J or trail mix)</span></span><span class="small">about 2,600–2,700 cal</span></li></ul>
-<p class="small mute">The Today page says which kind of day it is. These are educated guesses, so the scale has the final say (see the Weight page).</p></div>
-<div class="card"><h2>The rules</h2>
-<ul style="padding-left:18px;margin:0">
-<li><b>Follow the plan, no calorie counting.</b> The meals are already sized to fit.</li>
-<li><b>Protein snacks:</b> about 200 calories with 15g+ protein (Greek yogurt cup + fruit, cheese stick + apple, jerky, a hard-boiled egg or two, chocolate milk).</li>
-<li><b>Watch the drinks at work.</b> Syrup and whipped-cream coffee drinks can add 300–500 calories. Plain coffee or no syrup is fine. Last caffeine by 2 PM.</li>
-<li><b>Sunday dinner with Dad is protected.</b> Pick a protein entrée, then an appetizer or a dessert, not both.</li>
-<li><b>Half the plate vegetables</b> when you can.</li>
-<li><b>Measure the butter, oil and cream.</b> That's where the calories sneak in.</li>
-<li><b>The scale is your feedback.</b> If your 7-day average hasn't moved in 2–3 weeks, write down everything you eat for one week to find the extra, then go back to the plan.</li>
-<li><b>One new recipe a week</b> if you feel like it. If it's good, it joins the rotation.</li>
-</ul></div>
-<div class="card"><h2>Cook day: one day, 5 days of food</h2><p class="small mute" style="margin:0">You cook 5 days of lunches and dinners on one day. Sunday you eat out, and one day is Mom's cooking. Keep the first 3 days in the fridge and freeze days 4 and 5. Move a frozen meal to the fridge the night before.</p></div>
-<div class="card"><h2>Lunches: 5 a week</h2><p class="small mute">Make both of this week's pots and split each into 4 containers. That's 8 lunches: 5 for this week, plus 3 extra to freeze for later. Once you have 5 extra saved up, skip cooking lunches one week and eat those.</p><div id="lunches"></div></div>
-<div class="card"><h2>Dinners: 5 a week</h2><p class="small mute">Cook them on your cook day too. Each recipe says how many servings it makes. Pick dishes that add up to 5, like the Taco Rice Bowl (3) and the Cod Piperade (2), and switch them up each week. <b>Add a side every night</b> unless it says it's a complete meal; the tip under each says what to add.</p><div id="dinners"></div></div>
-<div class="card"><h2>Breakfasts (every day)</h2><p class="small mute">Each is about 320–410 calories with 23g+ protein. On Mr. Paul days, have two (like a burrito and a yogurt bowl).</p><div id="breakfasts"></div></div>
-<div class="card"><h2>Sides for the braises</h2><table><thead><tr><th>Side</th><th>Amount</th><th class="n">Cal</th><th class="n">Cost</th></tr></thead><tbody id="sides"></tbody></table></div>
-<p class="small mute" style="padding:0 6px">Prices are estimates based on typical regular Kroger prices; store brands and sales run cheaper. Calories use USDA values for raw ingredients, with wine counted in full even though some cooks off.</p>
+<div class="card" id="mealsToday"></div>
+<div class="card" id="foodLeft"></div>
+<div class="card" style="padding-top:4px;padding-bottom:4px"><details class="fold"><summary><b>This week's lunches and dinners</b><span class="small mute" id="batchSum"></span></summary><div id="batchBox"></div></details></div>
+<div class="card" style="padding-top:4px;padding-bottom:4px"><details class="fold"><summary><b>Breakfasts</b><span class="small mute">recipes</span></summary><div id="breakfasts"></div></details></div>
+<div class="card" style="padding-top:4px;padding-bottom:4px"><details class="fold"><summary><b>Every recipe</b><span class="small mute">for picking the next cook</span></summary><h3>Lunches</h3><div id="allLunch"></div><h3>Dinners</h3><div id="allDinner"></div><p class="small mute">Prices are estimates from typical regular Kroger prices; store brands and sales run cheaper. Calories use USDA values for raw ingredients.</p></details></div>
 </section>
 
 <!-- WEIGHT -->
@@ -207,69 +181,14 @@ ul.rk{padding-left:18px;margin:0}ul.rk li{margin-bottom:6px}
      Garmin Coach took over the runs; the hash stays #run so old links still land here) -->
 <section data-p="run">
 <div class="card" id="raceCard"></div>
-<div class="card" id="listenCard"></div>
-<div class="card"><h2>What actually helps you recover</h2><p class="small mute" style="margin-top:0">Ranked by how strong the research is. The top two matter more than everything else put together.</p>
-<ol style="padding-left:20px;margin:0" class="small">
-<li><b>Sleep.</b> 8+ hours, more when your watch asks for it. The same wake-up time every day. Teen athletes who slept under 8 hours got hurt about 1.7 times as often.</li>
-<li><b>Enough food.</b> Protein at every meal and carbs around your runs. Too little food for your training weakens bones (see Food for training).</li>
-<li><b>Easy days really easy.</b> About 80% of your running should feel easy enough to talk in full sentences. Only Coach's Threshold, Tempo and Interval runs should feel hard.</li>
-<li><b>Strength work.</b> In a big review, strength training cut overuse injuries about in half. Stretching didn't prevent injuries at all. So do Coach's strength sessions and the lower-leg routine.</li>
-<li><b>Walking on rest days.</b> Gentle movement helps soreness a little.</li>
-<li><b>Massage, foam rolling, compression.</b> Small help with soreness. Fine if you like them, not needed.</li>
-<li><b>Skip ice baths after runs.</b> Cold water as a habit may blunt what your training builds.</li></ol>
-<p class="small mute" style="margin:8px 0 0">Stretch for comfort if it feels good. It just won't prevent injuries.</p></div>
-<div class="card"><h2>Your week, day by day</h2><ul class="list">
-<li><span><b>Hard day</b> (Threshold, Tempo, Intervals)<br><span class="small mute">Eat a carb snack 1–2 hours before. Finish at least an hour before bed. A big meal with protein after.</span></span></li>
-<li><span><b>Easy day</b> (Base, Recovery)<br><span class="small mute">Keep your heart rate in zone 2 (the Garmin tab shows the number). Walk breaks are fine. Then the lower-leg routine.</span></span></li>
-<li><span><b>Long run</b><br><span class="small mute">Big food day. Over an hour: 30–60 g of carbs per hour (a gel every 30–40 minutes). Practice with what you'll use on race day.</span></span></li>
-<li><span><b>Day after the long run</b><br><span class="small mute">Easy walk, carbs and protein, early bed. Nothing hard.</span></span></li>
-<li><span><b>Rest day</b><br><span class="small mute">Walk, the lower-leg routine, normal meals. Don't cut food on rest days: that's when you rebuild.</span></span></li>
-<li><span><b>Strength day</b><br><span class="small mute">Do Coach's session on your watch. Keep it away from the day before the long run.</span></span></li></ul></div>
-<div class="card"><h2>Lower-leg routine</h2><p class="small mute">5 minutes on walk days. Strengthening is what the research shows protects shins and ankles. Body weight only.</p>
-<ul class="list"><li><span><b>Calf raises</b><br><span class="small mute">Up on your toes, lower slowly over 3 seconds. Once 2 × 15 is easy, do them on one leg.</span></span><span>2 × 15</span></li>
-<li><span><b>Bent-knee calf raises</b><br><span class="small mute">Same, with your knees bent a little. This works the soleus, the calf muscle that takes the most load when you run.</span></span><span>2 × 15</span></li>
-<li><span><b>Toe raises</b><br><span class="small mute">Back against a wall, lift your toes toward your shins</span></span><span>2 × 15</span></li>
-<li><span><b>Single-leg balance</b><br><span class="small mute">Later, try it with your eyes closed</span></span><span>3 × 30 s each</span></li></ul>
-<div class="row" data-act="legs2" style="margin-top:10px"><button class="tick" id="legsTick" data-act="legs2" aria-label="Lower-leg routine done today"></button><span>Done today</span></div></div>
-<div class="card"><h2>Bones and shins</h2>
-<p class="small" style="margin-top:0">You're 19. Your bones keep getting denser until your mid to late 20s, so what you do now sets your bones for life.</p>
-<ul class="rk small">
-<li><b>Build up slowly.</b> Change one thing at a time: distance, speed or number of days. Long run up no more than about a mile a week.</li>
-<li><b>Short, quick steps</b> with your feet landing under you. A step rate about 5–10% higher puts less load on your legs. Around 170–180 steps a minute is a good target on easy runs (your watch shows cadence).</li>
-<li><b>Softer ground</b> (track, trail, treadmill) for some of your runs.</li>
-<li><b>Calcium from food,</b> about 1,000 mg a day: 3 servings of dairy (Greek yogurt, milk, cheese) gets you most of the way.</li>
-<li><b>Hops for your bones</b> (optional, on a non-run day, once your shins feel fine): 10–20 small hops on both feet, 3 days a week. Bones respond to short, quick impacts.</li>
-<li><b>Eat enough.</b> Losing weight too fast while training hard is a known cause of stress fractures.</li></ul>
-<div class="tip warn"><b>Stop running and see a doctor</b> if the pain is in one small spot on the bone that hurts when you press it, hurts when you hop on that leg, or hurts while resting or at night. That can be a stress fracture.</div></div>
-<div class="card"><h2>Food for training</h2><ul class="rk small">
-<li><b>Protein:</b> your 150 g a day is right. Spread it out, about 30–40 g a meal.</li>
-<li><b>Before a hard or long run:</b> a carb snack 1–2 hours before (toast, banana, oats).</li>
-<li><b>After:</b> a normal meal with protein and carbs within a couple of hours is enough. No need to rush.</li>
-<li><b>Long-run days are big food days.</b> The Today page switches to big food on Coach's long runs.</li>
-<li><b>From January 4 (Build phase):</b> aim to lose about 1 lb a week, not 2. If the 7-day average drops faster, eat more.</li>
-<li><b>Drink to thirst.</b> Pale yellow pee means you're fine. Drinking way past thirst can be dangerous too.</li></ul>
-<div class="tip warn"><b>Signs you're not eating enough for your training:</b> tired all the time, getting sick a lot, bad sleep, low mood, low sex drive or fewer morning erections, aches that won't go away. If several show up, eat more and tell a doctor.</div></div>
-<div class="card"><h2>Vitamins and supplements</h2>
-<div class="tip"><b>Do this first:</b> ask a doctor for a blood test of <b>vitamin D</b> (25-OH), <b>ferritin</b> (iron) and a basic metabolic panel. Buy vitamins based on the results, not guesses.</div>
-<ul class="list">
-<li><span><b>Vitamin D</b><br><span class="small mute">Only if the test says it's low, at the dose the doctor gives. Low vitamin D is common in winter.</span></span><span class="pill">if low</span></li>
-<li><span><b>Iron</b><br><span class="small mute">Only if ferritin is low. Too much iron is harmful, so never take it to "be safe".</span></span><span class="pill">if low</span></li>
-<li><span><b>Calcium</b><br><span class="small mute">From food first (3 servings of dairy). A pill only to fill a gap.</span></span><span class="pill">food first</span></li>
-<li><span><b>Caffeine</b><br><span class="small mute">The one supplement with strong evidence for running. 170–260 mg (about 2 cups of coffee) an hour before the race. Test it on a long run first.</span></span><span class="pill">race day</span></li>
-<li><span><b>Tart cherry juice</b><br><span class="small mute">One small study of marathon runners showed faster recovery. Optional, around a long run.</span></span><span class="pill">optional</span></li>
-<li><span><b>Creatine, collagen, omega-3, magnesium, beet juice</b><br><span class="small mute">Little evidence for a new half-marathon runner. Save your money.</span></span><span class="pill">skip</span></li></ul>
-<div class="tip warn"><b>Avoid:</b> daily high-dose vitamin C and E pills (they blunted training gains in a study), and ibuprofen or Aleve as a habit. <b>Never take them during the race:</b> it's linked to kidney injury. Need a pain pill? Tylenol, and ask a doctor about any pain you need pills to run through.</div>
-<p class="small mute" style="margin:8px 0 0">If you buy a supplement, pick one with the <b>NSF Certified for Sport</b> or <b>Informed Sport</b> seal. Supplements aren't checked by the FDA before they're sold.</p></div>
-<div class="card"><h2>Race day: Mar 7</h2><ul class="rk small">
+<div class="card" id="recoToday"></div>
+<div class="card" id="raceDay" hidden><h2>Race day: Mar 7</h2><ul class="rk small">
 <li><b>The goal is to finish feeling good.</b> Run/walk is fine. Don't chase a time in your first half.</li>
 <li><b>The night before:</b> a normal dinner with plenty of carbs. No big "carb load" needed.</li>
-<li><b>Race morning:</b> a carb breakfast 2–3 hours before the 8:00 start, plus caffeine if you tested it.</li>
+<li><b>Race morning:</b> a carb breakfast 2–3 hours before the 8:00 start, plus caffeine (about 2 cups of coffee) if you tried it on a long run first.</li>
 <li><b>During:</b> a gel every 30–40 minutes from about 30–45 minutes in. Water at the stations when thirsty.</li>
-<li><b>Nothing new on race day:</b> same shoes, socks, gels and breakfast you used on your long runs.</li></ul></div>
-<div class="card"><h2>Shoes</h2>
-<p class="small" style="margin:0">Run in a cushioned running shoe. Try pairs on in the store and jog a few steps. The research says the pair that feels most comfortable is the best pick for you.</p>
-<p class="small mute" style="margin:8px 0 0">Replace them every 300–500 miles.</p></div>
-<p class="small mute" style="padding:0 6px">From a research review on 2026-12-13 (sports-medicine reviews, IOC and ACSM statements, NIH fact sheets). General information, not medical advice.</p>
+<li><b>Nothing new on race day:</b> same shoes, socks, gels and breakfast you used on your long runs. No ibuprofen or Aleve during the race.</li></ul></div>
+<p class="small mute" style="padding:0 6px"><b>Stop running and see a doctor</b> if the pain is in one small spot on the bone, hurts when you hop on that leg, or hurts at rest or at night. Built from a research review (2026-12-13). General information, not medical advice.</p>
 </section>
 
 <!-- GARMIN -->
@@ -317,7 +236,7 @@ function fixSleep(o){if(!o||!o.set||o.set.sleepV2)return;const d=o.days||{};
   for(const k of Object.keys(d)){if(d[k]&&d[k].bed){const p=addDays(k,-1);d[p]=d[p]||{};if(!d[p].night)d[p].night=d[k].bed;delete d[k].bed}}
   o.set.sleepV2=true}
 // wx = days whose weigh-in Adam deleted, so a scale sync doesn't bring it back.
-const def=()=>({weights:{},wx:{},days:{},runs:[],pos:{w:1,r:1},set:{goal:'',rot:'2026-12-07',bedGoal:'',wakeGoal:''}});
+const def=()=>({weights:{},wx:{},days:{},runs:[],food:{},pos:{w:1,r:1},set:{goal:'',rot:'2026-12-07',bedGoal:'',wakeGoal:''}});
 let S=def();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(def(),o);S.set=Object.assign(def().set,o.set||{});if(S.set.rot<'2026-12-07'&&!S.set.rotSet)S.set.rot='2026-12-07';}}catch(e){}
 if(!S.set.sleepV2){fixSleep(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -580,10 +499,8 @@ function rGarmin(){
 /* ---------- recovery today ----------
    What Garmin Coach doesn't say: how to recover. Built from the watch's numbers and today's workout, using the
    2026-12-13 research review (HealthPlan\recovery-research\research.md). Shows on Today, for today only. */
-function rReco(){
-  const el=$('#recoCard');if(!el)return;
-  const t=today();
-  if(V!==t||!SC.code||!GM){el.hidden=true;return}
+// Today's recovery to-dos and warnings, from the watch and today's workout. Used by Today and the Recover page.
+function recoData(t){
   const rd=GM.readiness||{},b=GM.battery||{},z=GM.zones||[],z2=z[2]?z[2]-1:null,it=[],warn=[];
   if(rd.score!=null){const f=rd.f||{},nm={sleep:"last night's sleep",sleepHistory:'short sleep over the last few nights',recovery:'recovery from your last workout',stress:'stress'};
     const low=Object.keys(nm).filter(k=>f[k]>0).sort((a,c)=>f[a]-f[c])[0];
@@ -606,8 +523,20 @@ function rReco(){
   if(b.now!=null&&b.now<25)it.push(`<b>Body Battery is ${b.now}.</b> Keep the rest of today easy. A 20-minute nap before 3 PM helps.`);
   const sd=[0,1,2,3].map(i=>addDays(t,-i)).find(d=>(S.days[d]||{}).shin>=4);
   if(sd)warn.push(`<b>Shin or ankle pain ${S.days[sd].shin}/10 after your run ${sd===t?'today':nice(sd)}.</b> Take your next run short and easy, or walk instead. Pain in one spot on the bone, or at rest or at night? Stop running and see a doctor.`);
+  // Trends, not one bad number: two low-readiness mornings, or resting heart rate 5+ above normal.
+  const dd=GM.days?Object.keys(GM.days).sort():[],rs=dd.slice(-2).map(k=>GM.days[k].ready);
+  if(rs.length===2&&rs.every(v=>v!=null&&v<50))warn.push(`<b>Readiness low two mornings in a row (${rs.join(', ')}).</b> Make today's run easy, or rest. Coach adapts.`);
+  const rh=dd.map(k=>GM.days[k].rhr).filter(Boolean);
+  if(GM.rhr&&rh.length>=5){const av=rh.slice(0,-1).reduce((a,c)=>a+c,0)/(rh.length-1);if(GM.rhr>=av+5)warn.push(`<b>Resting heart rate is ${GM.rhr}, ${Math.round(GM.rhr-av)} above your normal.</b> You may be run down or getting sick. Go easy today.`)}
+  return {it,warn};
+}
+const recoHTML=r=>`${r.warn.map(x=>`<div class="tip warn">${x}</div>`).join('')}<ul class="rk small">${r.it.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+function rReco(){
+  const el=$('#recoCard');if(!el)return;
+  const t=today();
+  if(V!==t||!SC.code||!GM){el.hidden=true;return}
   el.hidden=false;
-  el.innerHTML=`<h2>Recovery today</h2>${warn.map(x=>`<div class="tip warn">${x}</div>`).join('')}<ul class="rk small">${it.map(x=>`<li>${x}</li>`).join('')}</ul><button data-go="run" style="margin-top:6px">More on the Recover page</button>`;
+  el.innerHTML=`<h2>Recovery today</h2>${recoHTML(recoData(t))}<button data-go="run" style="margin-top:6px">Recover page</button>`;
 }
 
 function rPlan(){
@@ -615,9 +544,10 @@ function rPlan(){
   if(!SC.code){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code in the box above to turn it on.</p>';return}
   if(!PL||!PL.days){el.innerHTML='<h2>Today\'s plan</h2><p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';return}
   const d=PL.days.find(x=>x.date===V),wd=s=>parse(s).toLocaleDateString(undefined,{weekday:'short'});
-  const ex=x=>gmRun(x.date)?esc(gmRun(x.date).name)+(x.run?' at '+esc(x.run):''):gmKnows(x.date)&&x.run?'Walk + Sage stretch + leg routine':x.run?'Run at '+esc(x.run):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
+  const rtm=x=>{const r=runSlot(x.date);return r?(r.time==='after work'?' after work':' at '+r.time):''};
+  const ex=x=>gmRun(x.date)?esc(gmRun(x.date).name)+rtm(x):gmKnows(x.date)&&x.run?'Walk + Sage stretch + leg routine':x.run?'Run'+rtm(x):/^\d{1,2}:\d{2}$/.test(x.walk||'')?`Walk ${fm(tm(x.walk))}${/mr\.? ?paul/i.test(x.work||'')?' (optional)':''} + Sage stretch + leg routine`:x.walk===''?'Work keeps you moving. Stretch if you can.':'Walk + Sage stretch + leg routine';
   const big=x=>(x.food?x.food==='big':!!x.breakfast)||gmBig(x.date);
-  const bed=x=>'Up '+fm(wakeMin(x.date))+', bed '+fm(bedMin(x.date));
+  const bed=x=>{const a=wokeAt(x.date);return (a!=null?'Woke '+fm(a):'Up '+fm(wakeMin(x.date)))+', bed '+fm(bedMin(x.date))};
   const early=x=>wakeMin(x.date)!==tm(S.set.wakeGoal||'07:00')?' · up '+fm(wakeMin(x.date)):'';
   let h=`<h2>${V===today()?"Today's plan":'Plan for '+nice(V)}</h2>`;
   h+=d?`<div class="pt"><div style="--c:var(--blue)"><span>Work</span><b>${esc(d.work||'Off')}</b></div><div style="--c:var(--orange)"><span>Exercise</span><b>${ex(d)}</b></div><div style="--c:var(--green)"><span>Food</span><b>${big(d)?'Big day: extra breakfast + big snack'+(gmBig(d.date)&&d.food!=='big'?' (long run)':''):'Normal day'}</b></div><div style="--c:var(--indigo)"><span>Sleep</span><b>${bed(d)}</b></div></div>${d.events?`<p class="small" style="margin:10px 0 0">Also: ${esc(d.events)}</p>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}`
@@ -641,7 +571,7 @@ function leaveOf(d){
 }
 const homeOf=d=>{const p=pdOf(d);if(!p||!/^\d{1,2}:\d{2}$/.test(p.home||''))return null;let h=tm(p.home);if(h<720)h+=1440;return h};
 const lateBed=d=>{const h=homeOf(d);return h==null?null:Math.ceil((h+60)/15)*15};
-function wakeMin(d){
+function baseWake(d){
   let w=tm(S.set.wakeGoal||'07:00');
   const lv=leaveOf(d),must=lv?Math.floor((tm(lv)-40)/15)*15:null;
   if(must!=null)w=Math.min(w,must);
@@ -649,18 +579,50 @@ function wakeMin(d){
   if(lb!=null){const sleepIn=Math.min(lb+495-1440,480);if(sleepIn>w)w=must!=null?Math.min(sleepIn,must):sleepIn}
   return w;
 }
-function bedMin(d){let b=wakeMin(addDays(d,1))+1440-needFor(d)-15;const lb=lateBed(d);if(lb!=null)b=Math.max(b,lb);return b}
+// When he actually woke up on day d (watch or typed), in minutes, or null.
+const wokeAt=d=>{const x=S.days[d];return x&&/^\d{1,2}:\d{2}$/.test(x.wake||'')?tm(x.wake):null};
+/* A late morning moves the day (Adam, 2026-12-14). Woke up 30+ min after the planned time: tonight's bed moves
+   later, toward about 15½ hours after waking (sooner is hard to fall asleep), and if tomorrow morning is free
+   (no work to leave for), tomorrow's wake-up slides up to an hour later so he still gets the watch's sleep need.
+   The next day it steps back toward normal. A work morning never moves; then bed moves at most 45 min,
+   keeping at least 7½ hours in bed. */
+const lateBy=(d,depth)=>{const a=wokeAt(d);return a==null?0:a-wakeMin(d,depth)};
+function wakeMin(d,depth=0){
+  let w=baseWake(d);
+  if(depth<3&&!leaveOf(d)){const late=lateBy(addDays(d,-1),depth+1);if(late>=30)w+=Math.min(60,Math.floor(late/15)*15)}
+  return w;
+}
+function bedMin(d){
+  const nd=addDays(d,1),nw=wakeMin(nd),need=needFor(d);
+  let b=nw+1440-need-15;
+  const a=wokeAt(d);
+  if(a!=null&&lateBy(d,0)>=30){
+    const cap=leaveOf(nd)?nw+1440-Math.max(need-45,450)-15:b;
+    b=Math.max(b,Math.min(Math.ceil((a+930)/15)*15,cap));
+  }
+  const lb=lateBed(d);if(lb!=null)b=Math.max(b,lb);
+  return b;
+}
+// The planned run time, moved later when he slept in past it.
+function runSlot(d){const p=pdOf(d),rt=p&&p.run?/(\d{1,2}):(\d{2})\s*([AP])M/i.exec(p.run):null;if(!rt)return null;
+  const r=(+rt[1]%12+(rt[3].toUpperCase()==='P'?12:0))*60+ +rt[2],pw=wakeMin(d),a=wokeAt(d),mv=a!=null&&Math.abs(a-pw)>=15,w=mv?a:pw,lv=leaveOf(d);
+  if(r<w+40){const to=Math.ceil((w+40)/15)*15;
+    if(lv&&tm(lv)>w&&to+60>tm(lv))return{m:tm(lv)+1,time:'after work',sub:'Moved: no time before you leave, so run after work'};
+    return{m:to,time:fm(to),sub:`Moved from ${fm(r)} ${mv?'because you slept in':'to fit your later wake-up'}`}}
+  return{m:r,time:fm(r),sub:r<720?'Outside, morning light':''}}
 function rSleep(){
   const el=$('#sleepCard');if(!el)return;
-  const w=wakeMin(V),lv=leaveOf(V),b=bedMin(V),nw=wakeMin(addDays(V,1)),lb=lateBed(V);
+  const pw=wakeMin(V),lv=leaveOf(V),b=bedMin(V),nw=wakeMin(addDays(V,1)),lb=lateBed(V);
   const p=pdOf(V),rows=[],add=(m,t,sub,time)=>rows.push({m,t,sub,time:time||fm(m)});
-  add(w,'Wake up','Lights on. Your phone can wait.');
+  // Once he's up, the morning follows the real wake-up time.
+  const a=wokeAt(V),moved=a!=null&&Math.abs(a-pw)>=15,w=moved?a:pw,late=a!=null&&a-pw>=30;
+  add(w,moved?'Woke up':'Wake up',moved?`Planned ${fm(pw)}`:'Lights on. Your phone can wait.');
   add(w+.1,'Pray and read your Bible','20 minutes, before anything else, outside or by your bright light');
   add(w+20,'Get ready, breakfast','20 minutes');
   const trip=p&&/clayton/i.test(p.work||'');
   if(lv)add(tm(lv),trip?'Leave for the site':(!p||/^off$/i.test(p.work||'Off'))?'Leave the house':'Leave for work',tm(lv)<600?'The trip out counts as your morning light':'');
-  const rt=p&&p.run?/(\d{1,2}):(\d{2})\s*([AP])M/i.exec(p.run):null;
-  if(rt)add((+rt[1]%12+(rt[3].toUpperCase()==='P'?12:0))*60+ +rt[2],'Run','Outside, morning light');
+  const rs=runSlot(V);
+  if(rs)add(rs.m,'Run',rs.sub,rs.time);
   else if(p&&/^\d{1,2}:\d{2}$/.test(p.walk||'')){
     const after=lv&&tm(p.walk)>tm(lv),wk=after?tm(p.walk):Math.max(tm(p.walk),w+40);
     add(wk,'Walk outside',/mr\.? ?paul/i.test(p.work||'')?'Optional today: work keeps you moving all day':after?'After work. Then stretch with Sage':'Easy pace. Then stretch with Sage');
@@ -669,9 +631,12 @@ function rSleep(){
   add(b-480,'Last caffeine','');
   add(b-165,'Dinner done','','about '+fm(b-165));
   add(b-45,'Lights low, screens off','');
-  add(b,'In bed',lb!=null&&b===lb?(trip?'An hour after you are done for the night':'An hour after you get home'):`${hmin(needFor(V))} before tomorrow's ${fm(nw)} wake-up${needFor(V)>480?' (your watch says you need extra tonight)':''}`);
+  add(b,'In bed',lb!=null&&b===lb?(trip?'An hour after you are done for the night':'An hour after you get home'):(()=>{const nd=needFor(V),sl=nw+1440-b-15;return `${hmin(sl)} of sleep before tomorrow's ${fm(nw)} wake-up`+(sl<nd?` (your watch wants ${hmin(nd)}, but work sets tomorrow's wake-up)`:nd>480?' (your watch says you need extra tonight)':'')})());
   rows.sort((a,c)=>a.m-c.m);
-  let h=`<h3 style="margin-top:16px">Schedule</h3><ul class="list">`+rows.map(r=>`<li><span><b>${r.t}</b>${r.sub?`<br><span class="small mute">${r.sub}</span>`:''}</span><span style="text-align:right;white-space:nowrap">${r.time}</span></li>`).join('')+'</ul>';
+  let h=`<h3 style="margin-top:16px">Schedule</h3>`;
+  if(late){const bw=baseWake(addDays(V,1));
+    h+=`<div class="tip"><b>You woke up at ${fm(a)}, so the rest of ${V===today()?'today':'the day'} moved.</b> Bed ${fm(b)}${nw!==bw?`, up ${fm(nw)} tomorrow`:''}${leaveOf(addDays(V,1))?`. Tomorrow's ${fm(nw)} wake-up stays put for work`:''}. After that it steps back to normal.</div>`}
+  h+=`<ul class="list">`+rows.map(r=>`<li><span><b>${r.t}</b>${r.sub?`<br><span class="small mute">${r.sub}</span>`:''}</span><span style="text-align:right;white-space:nowrap">${r.time}</span></li>`).join('')+'</ul>';
   if(nw<360)h+=`<div class="tip"><b>Early start tomorrow.</b> Bed at ${fm(b)} is hard when your body is used to later. Do your best: dinner by ${fm(b-165)}, lights low at ${fm(b-45)}. Still awake after 20 minutes? Get up, do something calm in dim light, and go back when sleepy.</div>`;
   if(w<360&&!trip)h+=`<div class="tip"><b>Early day.</b> Tired after work? Nap 20 minutes, before 3 PM.${nw>=360?' Tomorrow is back to normal.':''}</div>`;
   if(!pdOf(V)&&!pdOf(addDays(V,1)))h+='<p class="small mute" style="margin:6px 0 0">Normal-day times. When your weekly plan has work on a day, its times change to fit.</p>';
@@ -751,7 +716,7 @@ const SIDES=[['Rice, cooked','¾ cup',155,.15],['Egg noodles, cooked','¾ cup',1
 let V=today(),VT=today(),wBad=false;
 // The line under "Weigh in" always has text, so saving a weight never shifts the list under Adam's finger.
 const wNote=d=>S.weights[d]==null?(SC.code?'Scale fills it in':'Type your weight'):SC.days&&SC.days[d]?'From your scale':'Saved';
-const PAGES={today:['Today',''],days:['Days','Tap a day to open it'],garmin:['Garmin','Coach plan, recovery and sleep from your watch'],eat:['Eat','Cook once a week, no counting'],weight:['Weight',''],run:['Recover','Sleep, food, bones and race prep']};
+const PAGES={today:['Today',''],days:['Days','Tap a day to open it'],garmin:['Garmin','Coach plan, recovery and sleep from your watch'],eat:['Eat','Cook once a week, no counting'],weight:['Weight',''],run:['Recover','What to do today to recover']};
 function go(p){if(p==='week')p='days';if(!PAGES[p])p='today';document.body.dataset.page=p;document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.go===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#ttl').textContent=PAGES[p][0];render();window.scrollTo(0,0)}
 
 /* ---------- helpers ---------- */
@@ -778,11 +743,11 @@ function rToday(){
   let ex;
   const gw=gmRun(V),gr=gmRan(V);
   if(rd&&(gw||gr)){
-    const when=p&&p.run?esc(p.run)+'. ':'';
+    const rs=runSlot(V),when=rs?(rs.time==='after work'?'After work':rs.time)+'. ':'';
     const sub=gr?`Done: ${miles(gr.m)} in ${mins(gr.s)}, ${pace(gr.m,gr.s)}`:r?`Logged here. Shin pain ${r.pain}/10.`:`${when}${gw.mins?'About '+gw.mins+' min. ':''}Start it on your watch (Garmin Coach).`;
     ex=`<div class="item">${tk(!!(gr||r))}<div><b>Run${gw?': '+esc(gw.name):''}</b><small>${sub}</small></div>${!gr&&isT?'<button data-go="garmin">Garmin</button>':'<span></span>'}</div>`;
   }else if(rd){
-    const when=p&&p.run?esc(p.run)+'. ':'';
+    const rs=runSlot(V),when=rs?(rs.time==='after work'?'After work':rs.time)+'. ':'';
     const sub=r?`Logged here. Shin pain ${r.pain}/10.`:`${when}Easy pace. Record it on your watch.`;
     ex=`<div class="item">${tk(!!r)}<div><b>Run</b><small>${sub}</small></div><span></span></div>`;
   }else{
@@ -817,28 +782,77 @@ function rDays(){
   let h='<h2>Coming up</h2>';
   if(!SC.code)h+='<p class="small mute">Your plan shows up here, updated every morning at 5. Enter your Steady code (top of Today) to turn it on.</p>';
   else if(!PL||!PL.days)h+='<p class="small mute">Your first plan arrives tomorrow morning at 5.</p>';
-  else{const up=PL.days.filter(x=>x.date>=t);h+=`<ul class="list">${up.map(x=>row(x.date,exOf(x.date))).join('')}</ul>${PL.lunches?`<p class="small mute" style="margin:8px 0 0">Lunches this week: ${esc(PL.lunches)}.${PL.cook?' Cook day: '+esc(PL.cook)+'.':''}</p>`:''}${PL.note?`<p class="small mute" style="margin:6px 0 0">${esc(PL.note)}</p>`:''}`}
+  else{const up=PL.days.filter(x=>x.date>=t);h+=`<ul class="list">${up.map(x=>row(x.date,exOf(x.date))).join('')}</ul><p class="small mute" style="margin:8px 0 0">Food: ${esc(batchNames())}, cooked ${nice(MEALS().cooked)}.</p>${PL.note?`<p class="small mute" style="margin:6px 0 0">${esc(PL.note)}</p>`:''}`}
   $('#daysNext').innerHTML=h;
   let ps='<h2>Past days</h2><ul class="list">';
   for(let i=1;i<=PASTN;i++){const d=addDays(t,-i),c=checks(d);ps+=row(d,`${c.done} of ${c.total} done`)}
   $('#daysPast').innerHTML=ps+'</ul><button data-act="more" style="margin-top:10px">Show earlier days</button>';
 }
 
-/* ---------- EAT ---------- */
-// The recipes never change, so they're drawn once: redrawing would close a recipe while it's being read.
+/* ---------- EAT ----------
+   Adam cooks one batch of lunches and dinners on one day (Sunday dinner is out with his dad, one day is Mom's
+   cooking). The batch comes from HealthPlan\weekly-plan\meals.json on the PC, sent with the 5 AM plan (PL.meals);
+   MEAL0 is the fallback. The Eat page shows today's meals, with times, from what's left. Ticking a lunch or dinner
+   counts it eaten. Once a week, and whenever the counts say it's gone, it asks whether the food is finished.
+   He keeps eating a batch until it's gone (Adam, 2026-12-14). "All eaten" goes out with the backup, and the home
+   server's ~/scale/food-check.py (hourly) posts once to Discord #home, so the next cook gets planned together.
+   The rules that used to be on this page live in HealthPlan\eat-rules.md. */
+const MEAL0={batch:'2026-12-07',cooked:'2026-12-07',lunches:[{id:'chasseur',n:3},{id:'cassoulet',n:2}],dinners:[{id:'cod',n:1},{id:'pork',n:1},{id:'poivre',n:1},{id:'tacobowl',n:1,frozen:true},{id:'provence',n:1,frozen:true}],breakfast:['burritos']};
+const MEALS=()=>{const m=PL&&PL.meals;return m&&m.batch&&m.cooked&&Array.isArray(m.lunches)&&Array.isArray(m.dinners)?m:MEAL0};
+const SHORT={chasseur:'Chasseur',cassoulet:'Cassoulet',marengo:'Marengo',lentils:'Lentils + sausage',normande:'Normande',hachis:'Hachis Parmentier',tacobowl:'Taco bowl',poivre:'Au Poivre',pork:'Pork tenderloin',cod:'Cod Piperade',provence:'Sheet-pan chicken',burritos:'Breakfast burrito',yogurt:'Greek yogurt bowl',oats:'Overnight oats'};
+// What goes with each dinner (packed in the same container on cook day).
+const DSIDE={cod:'¾ cup rice',pork:'¾ cup rice or potatoes',poivre:'potatoes and spinach'};
+const RX=id=>[...LUNCH,...DINNER,...BREAKFAST].find(r=>r.id===id)||null;
+const short=id=>SHORT[id]||(RX(id)||{}).name||id;
+const batchNames=()=>{const m=MEALS();return [...m.lunches,...m.dinners].map(x=>short(x.id)).join(', ')};
+const fdOf=()=>{const m=MEALS(),F=S.food||(S.food={}),AT=F.ate||(F.ate={}),A=AT[m.batch]||(AT[m.batch]={});return{m,F,A}};
+// Servings left of each lunch (k='l') or dinner (k='d') in the batch, by Adam's ticks.
+const leftOf=k=>{const {m,A}=fdOf();return (k==='l'?m.lunches:m.dinners).filter(x=>RX(x.id)).map(x=>({id:x.id,n:+x.n||1,frozen:!!x.frozen,left:(+x.n||1)-Object.values(A).filter(e=>e&&e[k]===x.id).length}))};
+// Today's suggestion: lunches = whichever pot has the most left; dinners = in cook-day order (fridge first, then freezer).
+function pickFor(k,d){const {F,A}=fdOf(),e=A[d]||{};if(e[k])return e[k];
+  if(F.sel&&F.sel.day===d&&F.sel[k])return F.sel[k];
+  const L=leftOf(k).filter(x=>x.left>0);if(!L.length)return '';
+  return k==='l'?L.reduce((a,c)=>c.left>a.left?c:a).id:L[0].id}
+// Meal times follow the day: breakfast with "get ready", dinner done 2¾ h before bed, lunch and snacks spaced between.
+function mealTimes(d){const pw=wakeMin(d),a=wokeAt(d),w=a!=null&&Math.abs(a-pw)>=15?a:pw,b=bedMin(d),r15=m=>Math.round(m/15)*15;
+  const bf=w+20,dn=r15(b-195),ln=r15(Math.min(Math.max(w+270,690),dn-240));return{bf,ln,dn,s1:r15((bf+ln)/2),s2:r15((ln+dn)/2)}}
 function rEat(){
-  const wk=rotWeek(today()),two=LUNCH.filter(l=>l.week===wk);
-  if(rEat.k===wk+'|'+S.set.rot)return;
-  rEat.k=wk+'|'+S.set.rot;
-  $('#thisWeek').innerHTML=`<h2>This week's lunches <span class="pill">Rotation week ${wk+1} of 3</span></h2>
-  <ul class="list">${two.map(l=>`<li><span><b>${l.name}</b><br><span class="small mute">${Math.round(l.k/l.n)} cal${l.side?' + side':''} · ${Math.round(l.p/l.n)}g protein · ${money(l.c/l.n)}</span></span></li>`).join('')}</ul>
-  <p class="small mute">Groceries for both pots: about ${money(two.reduce((t,l)=>t+l.c,0))} for 8 lunches: 5 this week, 3 to freeze for later (plus pantry staples).</p>
-  <details style="border:0"><summary class="small mute" style="padding:6px 0">Change which week the rotation started</summary><div class="row"><label class="small mute">Week 1 started on <input type="date" id="rot" value="${S.set.rot}"></label></div></details>`;
-  if($('#lunches').innerHTML)return;
-  $('#lunches').innerHTML=LUNCH.map(recipeHTML).join('');
-  $('#dinners').innerHTML=DINNER.map(recipeHTML).join('');
-  $('#breakfasts').innerHTML=BREAKFAST.map(recipeHTML).join('');
-  $('#sides').innerHTML=SIDES.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td class="n">${s[2]}</td><td class="n">${money(s[3])}</td></tr>`).join('');
+  const t=today(),{m,F,A}=fdOf(),p=pdOf(t),big=(p&&p.food==='big')||gmBig(t),sun=parse(t).getDay()===0,T=mealTimes(t),e=A[t]||{};
+  const bfast=short((m.breakfast||['burritos'])[0]);
+  const row=(time,name,what,amt,k)=>`<div class="item">${k?`<button class="tick ${e[k]?'on':''}" data-act="ate" data-k="${k}" aria-label="Ate ${name.toLowerCase()}" aria-pressed="${!!e[k]}"></button>`:'<span></span>'}<div><b>${name}</b>${what}<small>${amt}</small></div><span class="num" style="white-space:nowrap">${fm(time)}</span></div>`;
+  const pick=k=>{const L=leftOf(k),cur=pickFor(k,t);
+    if(!L.some(x=>x.left>0)&&!e[k])return {cur:'',html:'<small style="color:var(--ink)">Nothing left from this cook</small>'};
+    return {cur,html:`<select class="msel" data-k="${k}" aria-label="Which ${k==='l'?'lunch':'dinner'}">${L.map(x=>`<option value="${x.id}"${x.id===cur?' selected':''}${x.left<=0&&x.id!==cur?' disabled':''}>${esc(short(x.id))} · ${Math.max(0,x.left)} left</option>`).join('')}<option value="other"${cur==='other'?' selected':''}>Something else (Mom's, out)</option></select>`}};
+  const lu=pick('l'),di=pick('d'),lr=RX(lu.cur),dr=RX(di.cur);
+  const snack='Protein snack: yogurt + fruit, cheese stick + apple, 2 boiled eggs, or jerky';
+  let h=`<h2>Today's meals <span class="pill">${big?'Big day':'Normal day'}</span></h2>`;
+  h+=row(T.bf,'Breakfast',`<small style="color:var(--ink)">${esc(bfast)}${big?' + a Greek yogurt bowl':''}</small>`,big?'Two today: you need the extra':'1 '+((RX((m.breakfast||['burritos'])[0])||{}).u1||'serving'));
+  h+=row(T.s1,'Snack','',snack);
+  h+=row(T.ln,'Lunch',lu.html,lu.cur==='other'?'A normal plate: half vegetables, a palm-size protein':lu.cur?'1 container'+(lr&&lr.side?' + ¾ cup rice or potatoes':''):'Cook day, or something simple',lu.html.includes('<select')?'l':'');
+  h+=row(T.s2,big?'Big snack':'Snack','',big?'A PB&amp;J or trail mix, plus a protein snack':'Another protein snack');
+  if(sun)h+=row(T.dn,'Dinner out with Dad','','A protein entrée, then an appetizer or a dessert, not both');
+  else h+=row(T.dn,'Dinner',di.html,di.cur==='other'?'A normal plate: half vegetables, a palm-size protein':di.cur?'1 container'+(DSIDE[di.cur]?', with '+DSIDE[di.cur]:''):'Cook day, or something simple',di.html.includes('<select')?'d':'');
+  const fz=leftOf('d').find(x=>x.frozen&&x.left>0);
+  h+=`<p class="small mute" style="margin:8px 0 0">Tick a lunch or dinner once it's eaten. ${fz?`Tonight, move tomorrow's freezer meal (like the ${esc(short(fz.id))}) to the fridge.`:''}</p>`;
+  $('#mealsToday').innerHTML=h;
+  // Is the food gone?
+  const done=F.done&&F.done.batch===m.batch,ans=F.ans&&F.ans.batch===m.batch?F.ans:null,L=[...leftOf('l'),...leftOf('d')],nl=L.reduce((a,x)=>a+Math.max(0,x.left),0);
+  const wk=mondayOf(t),age=daysBetween(m.cooked,t),gone=!nl,ask=!done&&(gone||(age>=7&&!(ans&&ans.wk===wk)));
+  let f=`<h2>Food from your ${parse(m.cooked).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})} cook</h2>`;
+  if(done)f+=`<p style="margin:0">All eaten. Claude will message you on Discord in #home so you can plan the next cook together.</p><div class="row" style="margin-top:10px"><button data-act="fundo">There's still some left</button></div>`;
+  else{
+    if(ask)f+=`<div class="tip"><b>${gone?'By your ticks, it\'s all eaten. Is it?':'Weekly check: did you finish last week\'s food?'}</b> If not, keep eating it until it's gone.</div>`;
+    f+=`<p class="small mute" style="margin:0">${nl?`${nl} meal${nl>1?'s':''} left by your ticks.`:'Nothing left by your ticks.'}${ans&&ans.v==='left'?` You said "still eating" ${ans.on===t?'today':nice(ans.on)}.`:''}</p>
+    <div class="row" style="margin-top:10px"><button data-act="fleft">Still eating it</button><button class="pri" data-act="fdone">All eaten</button></div>`}
+  $('#foodLeft').innerHTML=f;
+  // Recipes are drawn once per batch: redrawing would close a recipe while it's being read.
+  const key=m.batch+'|'+JSON.stringify([m.lunches,m.dinners]);
+  if(rEat.k===key)return;rEat.k=key;
+  const ls=m.lunches.map(x=>RX(x.id)).filter(Boolean),ds=m.dinners.map(x=>RX(x.id)).filter(Boolean);
+  $('#batchSum').textContent=`${m.lunches.reduce((a,x)=>a+(+x.n||1),0)} lunches · ${m.dinners.reduce((a,x)=>a+(+x.n||1),0)} dinners`;
+  $('#batchBox').innerHTML=`<p class="small mute" style="margin:0 0 4px">Cooked ${nice(m.cooked)}. Keep 3 days in the fridge and freeze the rest; move a frozen meal to the fridge the night before.</p><h3>Lunches</h3>${ls.map(recipeHTML).join('')}<h3>Dinners</h3>${ds.map(recipeHTML).join('')}
+  <h3>Sides for the braises</h3><table><thead><tr><th>Side</th><th>Amount</th><th class="n">Cal</th><th class="n">Cost</th></tr></thead><tbody>${SIDES.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td class="n">${s[2]}</td><td class="n">${money(s[3])}</td></tr>`).join('')}</tbody></table>`;
+  if(!$('#allLunch').innerHTML){$('#allLunch').innerHTML=LUNCH.map(recipeHTML).join('');$('#allDinner').innerHTML=DINNER.map(recipeHTML).join('');$('#breakfasts').innerHTML=BREAKFAST.map(recipeHTML).join('')}
 }
 
 /* ---------- WEIGHT ---------- */
@@ -873,36 +887,54 @@ function drawW(){
 }
 const wRO=new ResizeObserver(()=>{if(document.body.dataset.page==='weight')drawW()});wRO.observe($('#wFig'));
 
-/* ---------- RUN ---------- */
+/* ---------- RECOVER ----------
+   A glance, not a textbook (Adam, 2026-12-14): the race and phase, then what to do today for recovery.
+   The full research is in HealthPlan\recovery-research\research.md. */
+// Bone-building hops: on walk days only, shins fine for a week, up to 3 days a Mon–Sun week.
+// Bones respond to short, quick impacts and stop responding after a few dozen, so 20 is plenty.
+const shinBad=d=>[0,1,2,3,4,5,6].some(i=>(S.days[addDays(d,-i)]||{}).shin>=4);
+const hopsWk=d=>{const m=mondayOf(d);let n=0;for(let i=0;i<7;i++){const k=addDays(m,i);if(k!==d&&(S.days[k]||{}).hops)n++}return n};
+const hopsDay=d=>!!(S.days[d]||{}).hops||(!isRunDay(d)&&!shinBad(d)&&hopsWk(d)<3);
 function rRun(){
   const t=today(),r=GM&&GM.race,ph=gmPhase(t);
-  let h='<h2>Your half marathon</h2>';
-  if(r&&r.date>=t){const n=daysBetween(t,r.date);h+=`<p style="margin:0"><b style="font-size:20px">${esc(r.name)}</b></p><p class="small mute" style="margin:4px 0 0">${nice(r.date)}${r.time?' at '+fm(tm(r.time)):''} · ${n===0?'today!':n===1?'tomorrow':n+' days to go'}</p>`}
-  else h+='<p class="small mute" style="margin:0">'+(SC.code?'Your race and Garmin Coach plan show up here once your watch data comes in.':'Enter your Steady code (top of Today) to see your race and training phase here.')+'</p>';
+  let h='';
+  if(r&&r.date>=t){const n=daysBetween(t,r.date);h+=`<h2>${esc(r.name)}</h2><p class="small mute" style="margin:0">${nice(r.date)}${r.time?' at '+fm(tm(r.time)):''} · <b style="color:var(--ink)">${n===0?'today!':n===1?'tomorrow':n+' days to go'}</b></p>`}
+  else h+='<h2>Your half marathon</h2><p class="small mute" style="margin:0">'+(SC.code?'Your race shows up here once your watch data comes in.':'Enter your Steady code (top of Today) to see your race here.')+'</p>';
   if(GM&&Array.isArray(GM.phases)){const four=GM.phases.filter(p=>PH[p.phase]);
     h+=`<div class="phase">${four.map(p=>`<div class="${p===ph?'on':t>p.end?'done':''}">${PH[p.phase][0]}<br><span class="mute" style="font-weight:400">${parse(p.start).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join('')}</div>`;
-    if(ph&&PH[ph.phase])h+=`<p class="small" style="margin:6px 0 0"><b>${PH[ph.phase][0]} until ${nice(ph.end)}.</b> ${PH[ph.phase][1]}</p>`}
-  h+='<p class="small mute" style="margin:8px 0 0">Garmin Coach plans your runs. This page is the rest: sleep, food, bones and race prep.</p>';
+    if(ph&&PH[ph.phase])h+=`<p class="small" style="margin:6px 0 0">${PH[ph.phase][1]}</p>`}
   $('#raceCard').innerHTML=h;
-  // When to listen to the watch: trends, not one bad number.
-  let l='<h2>When to listen to your watch</h2>';
-  const dd=GM&&GM.days?Object.keys(GM.days).sort():[],rs=dd.slice(-2).map(k=>GM.days[k].ready);
-  if(rs.length===2&&rs.every(v=>v!=null&&v<50))l+=`<div class="tip warn">Readiness has been low two mornings in a row (${rs.join(', ')}). Make today's run easy, or rest. Coach adapts.</div>`;
-  const rh=dd.map(k=>GM.days[k].rhr).filter(Boolean);
-  if(GM&&GM.rhr&&rh.length>=5){const av=rh.slice(0,-1).reduce((a,c)=>a+c,0)/(rh.length-1);if(GM.rhr>=av+5)l+=`<div class="tip warn">Resting heart rate is ${GM.rhr}, ${Math.round(GM.rhr-av)} above your normal. That can mean you're run down or getting sick. Go easy today.</div>`}
-  l+=`<ul class="rk small"><li><b>Look at trends, not one day.</b> Readiness low two mornings in a row, or resting heart rate 5+ above normal: swap a hard run for an easy one, or rest.</li>
-<li><b>Feel fine and slept well?</b> Do the planned run even if one number is low.</li>
-<li><b>Sick, or sharp pain?</b> That beats any number on the watch. Rest.</li></ul>`;
-  $('#listenCard').innerHTML=l;
-  const td=S.days[today()]||{};
-  $('#legsTick').classList.toggle('on',!!td.legs);$('#legsTick').setAttribute('aria-pressed',!!td.legs);
+  const x=S.days[t]||{},rd=isRunDay(t),tk=(on,act,label)=>`<button class="tick ${on?'on':''}" data-act="${act}" aria-label="${label}" aria-pressed="${!!on}"></button>`;
+  let o='<h2>Do today</h2>';
+  if(SC.code&&GM)o+=recoHTML(recoData(t));
+  else o+=`<p class="small mute" style="margin:0 0 6px">Bed by ${fm(bedMin(t))} tonight. ${SC.code?'The rest fills in once your watch data comes in.':'Enter your Steady code (top of Today) for advice from your watch.'}</p>`;
+  if(!rd)o+=`<div class="item" data-act="legs2">${tk(!!x.legs,'legs2','Lower-leg routine done')}<div><b>Lower-leg routine</b><small>5 minutes, body weight. Protects shins and ankles.</small></div><span></span></div>
+  <details style="border:0;margin-left:42px"><summary class="small mute" style="padding:4px 0;min-height:44px">How to do it</summary><ul class="rk small" style="margin-bottom:6px">
+  <li><b>Calf raises 2 × 15.</b> Up on your toes, down slowly over 3 seconds. Easy? Do them on one leg.</li>
+  <li><b>Bent-knee calf raises 2 × 15.</b> Same, knees bent a little.</li>
+  <li><b>Toe raises 2 × 15.</b> Back against a wall, lift your toes toward your shins.</li>
+  <li><b>Balance on one leg 3 × 30 s</b> each side. Later, eyes closed.</li></ul></details>`;
+  if(hopsDay(t))o+=`<div class="item" data-act="hops">${tk(!!x.hops,'hops','Hops done')}<div><b>Hops for your bones</b><small>2 sets of 10 small, quick hops on both feet, a minute's rest between. Builds stronger shin bones.</small></div><span></span></div>`;
+  else if(!rd&&shinBad(t))o+=`<p class="small mute" style="margin:8px 0 0">No hops this week: your shins hurt after a run. They come back once a week goes by without pain.</p>`;
+  // The next three days at a glance, so tomorrow's hops or long run aren't a surprise.
+  const z=GM&&GM.zones||[],z2=z[2]?z[2]-1:null,wd=d=>parse(d).toLocaleDateString(undefined,{weekday:'long'});
+  const nx=[1,2,3].map(i=>addDays(t,i)).map(d=>{const w=gmRun(d),sw=gmStr(d);let s;
+    if(w)s=(w.long||w.mins>=60)?`${esc(w.name)}: big food day, carbs during`:gmHard(w)?`${esc(w.name)}: carb snack 1–2 h before`:`${esc(w.name)}: easy${z2?', under '+z2+' bpm':''}`;
+    else if(isRunDay(d))s='Run';
+    else s='Walk, lower-leg routine'+(shinBad(t)?'':', hops');
+    if(sw)s+=' + strength';
+    return `<li><span><b>${wd(d)}</b><br><span class="small mute">${s}</span></span></li>`});
+  o+=`<h3>Next 3 days</h3><ul class="list">${nx.join('')}</ul>`;
+  $('#recoToday').innerHTML=o;
+  const rdOn=GM&&Array.isArray(GM.phases)&&GM.phases.some(p=>p.phase==='TAPER'&&t>=p.start)||(r&&r.date>=t&&daysBetween(t,r.date)<=14);
+  $('#raceDay').hidden=!rdOn;
 }
 
 /* ---------- render ---------- */
 /* A sync that lands while Adam is typing (say, his weight) would redraw the box under his fingers and lose
    what he typed. So while a box has focus, the redraw waits until he leaves it. */
 let renderLater=false;
-const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('main input,main textarea'))};
+const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('main input,main textarea,main select'))};
 // Wait a moment after leaving the box: the tap that moved focus must land on the buttons it was aimed at first.
 document.addEventListener('focusout',()=>{if(renderLater)setTimeout(()=>{if(renderLater&&!typing())render()},350)});
 function render(){if(typing()){renderLater=true;return}renderLater=false;const p=document.body.dataset.page;if(p==='today')rToday();else if(p==='days')rDays();else if(p==='garmin')rGarmin();else if(p==='eat')rEat();else if(p==='weight')rWeight();else rRun();
@@ -924,7 +956,7 @@ document.addEventListener('click',e=>{
   else if(a==='pick'){V=b.dataset.d;location.hash='today'}
   else if(a==='more'){PASTN+=14;rDays()}
   else if(a==='walk'||a==='stretch'||a==='legs'||a==='str'){const d=day(V);d[a]=!d[a];save();rToday()}
-  else if(a==='legs2'){const d=day(today());d.legs=!d.legs;save();rRun()}
+  else if(a==='legs2'||a==='hops'){const d=day(today()),k=a==='hops'?'hops':'legs';d[k]=!d[k];save();rRun()}
   else if(a==='food'){const d=day(V);d.food=d.food&&d.food!=='no'?'':'yes';save();rToday()}
   else if(a==='wsave'){const v=parseFloat($('#wVal').value),d=$('#wDate').value,m=$('#wMsg');
     if(!d||d>today()){m.textContent='Pick today or an earlier day.';m.hidden=false;return}
@@ -938,6 +970,10 @@ document.addEventListener('click',e=>{
   else if(a==='bkrestore'){if(!BK.ask){BK.ask=true;bkRender();setTimeout(()=>{BK.ask=false;bkRender()},5000);return}
     BK.ask=false;$('#bkMsg').textContent='Restoring…';bkRemote().then(rem=>{if(!rem){$('#bkMsg').textContent='No backup on GitHub yet.';return}bkUse(rem.data);SC.bsha=rem.sha;SC.bkSeen=true;SC.bkDirty=false;scSave();render();$('#bkMsg').textContent='Restored.'},e=>{SC.bkErr=e.message==='key'?'key':'net';bkRender()})}
   else if(a==='scoff'){if(!sure(b,'Tap again to disconnect'))return;clearTimeout(bkTimer);SC={};scSave();render()}
+  else if(a==='ate'){const {A}=fdOf(),t=today(),k=b.dataset.k,e=A[t]||(A[t]={});if(e[k])delete e[k];else{const v=pickFor(k,t);if(!v)return;e[k]=v}save();rEat()}
+  else if(a==='fleft'){const {m,F}=fdOf(),t=today();F.ans={batch:m.batch,wk:mondayOf(t),v:'left',on:t};save();rEat()}
+  else if(a==='fdone'){const {m,F}=fdOf(),t=today();F.ans={batch:m.batch,wk:mondayOf(t),v:'done',on:t};F.done={batch:m.batch,on:t,names:batchNames()};save();bkSoon(500);rEat()}
+  else if(a==='fundo'){const {F}=fdOf();delete F.done;if(F.ans)F.ans.v='left';save();rEat()}
   else if(a==='goalsave'){const v=parseFloat($('#goal').value);S.set.goal=v>50?v:'';save();rWeight()}
 });
 document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
@@ -951,10 +987,11 @@ document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   else if(id==='night'||id==='wake'){const x=day(V);x[id]=v;delete x[id==='wake'?'ws':'ns'];save();$('#slTick').classList.toggle('on',!!(x.wake&&x.night));if(!x.ws&&!x.ns)$('#slNote').textContent=$('#slNote').textContent.replace(' Times from your watch.','')}
   else if(id==='shin'){const x=day(V);if(v==='')delete x.shin;else x.shin=+v;save();rToday()}
   else if(id==='bedGoal'||id==='wakeGoal'){S.set[id]=v;save();rToday()}
+  else if(e.target.classList.contains('msel')){const {F,A}=fdOf(),t=today(),k=e.target.dataset.k;if(!F.sel||F.sel.day!==t)F.sel={day:t};F.sel[k]=v;if(A[t]&&A[t][k])A[t][k]=v;save();rEat()}
   else if(id==='rot'&&v){S.set.rot=v;S.set.rotSet=true;save();rEat()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tw')e.target.blur();if(e.key==='Enter'&&e.target.id==='wVal')$('[data-act=wsave]').click()});
 // Past midnight with the app still open: move "today" along (unless he's looking at another day on purpose).
-function newDay(){if(today()===VT)return false;if(V===VT)V=today();VT=today();if($('#wDate').value<today())$('#wDate').value='';rEat.k='';return true}
+function newDay(){if(today()===VT)return false;if(V===VT)V=today();VT=today();if($('#wDate').value<today())$('#wDate').value='';return true}
 setInterval(()=>{if(document.visibilityState==='visible'&&newDay())render()},30000);
 /* App updates: a new version takes over in the background; the page reloads into it at a safe moment
    (not while typing). */

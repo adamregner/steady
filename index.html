@@ -182,12 +182,24 @@ ul.rk{padding-left:18px;margin:0}ul.rk li{margin-bottom:6px}
 <section data-p="run">
 <div class="card" id="raceCard"></div>
 <div class="card" id="recoToday"></div>
+<div class="card"><h2>Fuel for runs</h2>
+<p class="small" style="margin:0">Your body has about 2 hours of stored carbs (glycogen). Run out and you "hit the wall." Carbs before and during long runs keep it from emptying.</p>
+<details style="border:0"><summary class="small mute" style="padding:4px 0;min-height:44px">How much, and what to use</summary><ul class="rk small" style="margin-bottom:6px">
+<li><b>How it works:</b> at an easy pace your body burns mostly fat. The faster you go, the more of it is carbs. Your liver's carbs keep your blood sugar up, and they're low after a night's sleep.</li>
+<li><b>Under an hour, easy:</b> no food needed, before or during. Water if thirsty.</li>
+<li><b>Hard run, or an hour or more:</b> eat carbs before. 2–3 hours before, a carb meal (oats, toast with jam, rice). Just woke up? 15–30 minutes before, about 30 g of fast carbs (a banana or 15 gummy bears).</li>
+<li><b>During, an hour or more:</b> about 30 g of carbs every 30 minutes, starting 30 minutes in, with a few sips of water. That's 60 g an hour.</li>
+<li><b>Cheap 30 g of carbs:</b> 15 gummy bears (about 30¢) · ¼ cup of raisins (40¢) · 20 oz of Gatorade made from powder (25¢) · a gel ($1.50 or more). Studies found raisins and jelly beans work as well as gels.</li>
+<li><b>Homemade sports drink:</b> 1 liter of water, 4 tablespoons of sugar, ¼ teaspoon of salt. 60 g of carbs.</li>
+<li><b>Train your stomach:</b> eat on every long run so it learns to take food on the run. Stomach upset? Take less, more often. Nothing new on race day.</li>
+<li><b>After:</b> a normal meal with protein and carbs within 2 hours. No rush to eat in 30 minutes.</li>
+<li><b>Losing weight:</b> don't skip fuel on long runs to save calories. Under-fueling makes runs worse and raises the risk of stress fractures. The weekly scale average still decides how much you eat.</li></ul></details></div>
 <div class="card" id="raceDay" hidden><h2>Race day: Mar 7</h2><ul class="rk small">
 <li><b>The goal is to finish feeling good.</b> Run/walk is fine. Don't chase a time in your first half.</li>
-<li><b>The night before:</b> a normal dinner with plenty of carbs. No big "carb load" needed.</li>
+<li><b>The day before:</b> carbs at every meal (rice, pasta, bread, potatoes), less fat and fiber. Fills your glycogen.</li>
 <li><b>Race morning:</b> a carb breakfast 2–3 hours before the 8:00 start, plus caffeine (about 2 cups of coffee) if you tried it on a long run first.</li>
-<li><b>During:</b> a gel every 30–40 minutes from about 30–45 minutes in. Water at the stations when thirsty.</li>
-<li><b>Nothing new on race day:</b> same shoes, socks, gels and breakfast you used on your long runs. No ibuprofen or Aleve during the race.</li></ul></div>
+<li><b>During:</b> about 30 g of carbs every 30 minutes from 30 minutes in (15 gummy bears or a gel), the same fuel you practiced. Water at the stations when thirsty.</li>
+<li><b>Nothing new on race day:</b> same shoes, socks, fuel and breakfast you used on your long runs. No ibuprofen or Aleve during the race.</li></ul></div>
 <p class="small mute" style="padding:0 6px"><b>Stop running and see a doctor</b> if the pain is in one small spot on the bone, hurts when you hop on that leg, or hurts at rest or at night. Built from a research review (2026-12-13). General information, not medical advice.</p>
 </section>
 
@@ -509,10 +521,10 @@ function recoData(t){
   if(why.sleepHistoryAdjustment==='INCREASING')wy.push("you've slept short lately");if(why.trainingFeedback&&why.trainingFeedback!=='NO_CHANGE')wy.push('of your training');if(why.hrvAdjustment&&why.hrvAdjustment!=='NO_CHANGE')wy.push('of your HRV');
   it.push(`<b>Bed by ${fm(bed)} tonight.</b> `+(need>480?`Your watch wants ${hmin(need)} of sleep tonight, more than the usual 8${wy.length?', because '+wy.join(' and '):''}.`:'That gives you 8 hours before your wake-up.'));
   const w=gmRun(t),y=addDays(t,-1),yLong=gmWk(y).some(x=>x.long)||gmActs(y).some(a=>/run/i.test(a.type)&&a.s>=3600);
-  if(runDone(t))it.push('<b>Run done.</b> Have protein and carbs at your next meal, and do the lower-leg routine if your legs feel up to it.');
-  else if(w&&(w.long||w.mins>=60))it.push(`<b>Long run today${w.mins?' (about '+w.mins+' min)':''}.</b> Carb breakfast 2–3 hours before. Past an hour, take 30–60 g of carbs an hour, like a gel every 30–40 minutes. It's a big food day.`);
-  else if(gmHard(w))it.push(`<b>Hard run today (${esc(w.name)}).</b> Have a carb snack 1–2 hours before, and finish by ${fm(bed-60)} so you can fall asleep.${rd.score!=null&&rd.score<50?' Readiness is low, so if the paces feel too hard, run it at easy effort. Coach adjusts.':''}`);
-  else if(w)it.push(`<b>Easy run today (${esc(w.name)}).</b> ${z2?`Keep your heart rate under ${z2} bpm (zone 2).`:'Slow enough to talk in full sentences.'} Walk breaks are fine.`);
+  if(runDone(t))it.push('<b>Run done.</b> Have protein and carbs at a meal within 2 hours, and do the lower-leg routine if your legs feel up to it.');
+  else if(w&&(w.long||w.mins>=60))it.push(`<b>Long run today${w.mins?' (about '+w.mins+' min)':''}.</b> Carb breakfast 2–3 hours before (just woke up? a banana or 15 gummy bears). During: 15 gummy bears every 30 minutes from 30 minutes in, with water. It's a big food day.`);
+  else if(gmHard(w))it.push(`<b>Hard run today (${esc(w.name)}).</b> Have a carb snack 1–2 hours before (just woke up? a banana or 15 gummy bears), and finish by ${fm(bed-60)} so you can fall asleep.${rd.score!=null&&rd.score<50?' Readiness is low, so if the paces feel too hard, run it at easy effort. Coach adjusts.':''}`);
+  else if(w)it.push(`<b>Easy run today (${esc(w.name)}).</b> ${z2?`Keep your heart rate under ${z2} bpm (zone 2).`:'Slow enough to talk in full sentences.'} Walk breaks are fine.${w.mins&&w.mins<60?' No food needed for this one.':''}`);
   else if(yLong)it.push('<b>Day after the long run.</b> Easy walk, carbs and protein, early bed. Nothing hard today.');
   else if(gmWk(t).some(x=>x.rest))it.push("<b>Rest day.</b> An easy walk and the lower-leg routine. Eat your normal meals: don't cut food on rest days, that's when you rebuild.");
   const sw=gmStr(t);if(sw&&!gmStrDone(t))it.push(`<b>Strength: ${esc(sw.name)}.</b> Start it on your watch (Training, then Garmin Coach). Strength work is what cuts running injuries.`);
@@ -919,7 +931,7 @@ function rRun(){
   // The next three days at a glance, so tomorrow's hops or long run aren't a surprise.
   const z=GM&&GM.zones||[],z2=z[2]?z[2]-1:null,wd=d=>parse(d).toLocaleDateString(undefined,{weekday:'long'});
   const nx=[1,2,3].map(i=>addDays(t,i)).map(d=>{const w=gmRun(d),sw=gmStr(d);let s;
-    if(w)s=(w.long||w.mins>=60)?`${esc(w.name)}: big food day, carbs during`:gmHard(w)?`${esc(w.name)}: carb snack 1–2 h before`:`${esc(w.name)}: easy${z2?', under '+z2+' bpm':''}`;
+    if(w)s=(w.long||w.mins>=60)?`${esc(w.name)}: big food day, bring gummy bears`:gmHard(w)?`${esc(w.name)}: carb snack 1–2 h before`:`${esc(w.name)}: easy${z2?', under '+z2+' bpm':''}`;
     else if(isRunDay(d))s='Run';
     else s='Walk, lower-leg routine'+(shinBad(t)?'':', hops');
     if(sw)s+=' + strength';
